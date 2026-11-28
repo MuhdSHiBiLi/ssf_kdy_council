@@ -22,6 +22,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.font-ssf {
+  display: inline-block;
+  vertical-align: -0.06em;
+  width: 2.28em;
+  height: 0.94em;
+  text-indent: -9999px;
+  overflow: hidden;
+  white-space: nowrap;
+  background-color: currentColor;
+  -webkit-mask-image: url("/ssf-wordmark.png");
+  mask-image: url("/ssf-wordmark.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
+}
+
 @keyframes otp-shake {
 
   0%,

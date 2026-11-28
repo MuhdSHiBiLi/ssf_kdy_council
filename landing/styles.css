@@ -52,11 +52,23 @@ a {
 }
 
 .brand-ssf {
-  font-family: "Cooper Black", "Fraunces", Georgia, serif;
-  font-weight: 900;
+  display: inline-block;
+  vertical-align: -0.05em;
   font-size: clamp(0.98rem, 3.6vw, 1.5rem);
-  letter-spacing: -0.02em;
-  color: var(--emerald);
+  width: 2.3em;
+  height: 0.95em;
+  text-indent: -9999px;
+  overflow: hidden;
+  white-space: nowrap;
+  background-color: var(--emerald);
+  -webkit-mask-image: url("./assets/ssf-wordmark.png");
+  mask-image: url("./assets/ssf-wordmark.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
 }
 
 .brand-division {
@@ -68,7 +80,10 @@ a {
   color: var(--ink);
 }
 
-.brand-lockup-light .brand-ssf,
+.brand-lockup-light .brand-ssf {
+  background-color: #ffffff;
+}
+
 .brand-lockup-light .brand-division {
   color: #ffffff;
 }
@@ -128,6 +143,7 @@ a {
   .social-pill {
     display: inline-flex;
   }
+
   .nav-actions {
     gap: 0.65rem;
   }

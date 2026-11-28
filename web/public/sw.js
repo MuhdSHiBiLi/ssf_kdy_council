@@ -1,4 +1,4 @@
-const CACHE_NAME = "ssf-kondotty-council-v4";
+const CACHE_NAME = "ssf-kondotty-council-v5";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",
@@ -6,6 +6,7 @@ const SHELL_ASSETS = [
   "/icon-192.png",
   "/icon-512.png",
   "/apple-touch-icon.png",
+  "/ssf-wordmark.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -61,12 +62,12 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(request)
       .then((response) => {
-          if (response && response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
       .catch(async () => {
         const cached = await caches.match(request);
         if (cached) return cached;

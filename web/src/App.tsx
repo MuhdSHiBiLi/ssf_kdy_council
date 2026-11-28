@@ -1525,186 +1525,263 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                       </div>
                     </div>
 
-                    <div className="flex gap-1.5 p-1 rounded-xl bg-canvas border border-line">
-                      {(["ALL", "DIVISION", "SECTOR", "UNFILLED"] as const).map((tab) => {
-                        const count =
-                          tab === "ALL"
-                            ? registrations.length
-                            : tab === "UNFILLED"
-                              ? null
-                              : registrations.filter((r) => r.committeeType === tab).length;
-                        return (
-                          <button
-                            key={tab}
-                            type="button"
-                            onClick={() => setRegFilter(tab)}
-                            className={`flex - 1 py - 1.5 px - 2.5 rounded - lg text - xs font - semibold transition - colors cursor - pointer ${regFilter === tab
-                              ? "bg-emerald-brand text-white"
-                              : "text-ink-muted hover:text-ink"
-                              }`}
-                          >
-                            {tab === "ALL"
-                              ? `All (${count})`
-                              : tab === "DIVISION"
-                                ? `Division (${count})`
-                                : tab === "SECTOR"
-                                  ? `Sector (${count})`
-                                  : "Pending Slots"}
-                          </button>
-                        );
-                      })}
-                    </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-canvas border border-line">
+                        {(["ALL", "DIVISION", "SECTOR", "UNFILLED"] as const).map((tab) => {
+                          const count =
+                            tab === "ALL"
+                              ? registrations.length
+                              : tab === "UNFILLED"
+                                ? null
+                                : registrations.filter((r) => r.committeeType === tab).length;
+                          return (
+                            <button
+                              key={tab}
+                              type="button"
+                              onClick={() => setRegFilter(tab)}
+                            className={`w-full py-2 px-3 rounded-lg text-xs font-semibold text-center transition-colors cursor-pointer ${regFilter === tab
+                                ? "bg-emerald-brand text-white shadow-2xs"
+                                : "text-ink-muted hover:text-ink hover:bg-surface/60"
+                                }`}
+                            >
+                              {tab === "ALL"
+                                ? `All (${count})`
+                                : tab === "DIVISION"
+                                  ? `Division (${count})`
+                                  : tab === "SECTOR"
+                                    ? `Sector (${count})`
+                                    : "Pending Slots"}
+                            </button>
+                          );
+                        })}
+                      </div>
 
-                    {regFilter === "UNFILLED" ? (
-                      <div className="space-y-4">
-                        {unfilledSlots && (
-                          <>
-                            <div className="p-4 rounded-xl border border-[#CED7D0] bg-[#E9EEEA] space-y-2.5">
-                              <h3 className="text-xs font-bold text-emerald-brand">
-                                Division Committee — Unfilled Positions
-                              </h3>
-                              <div className="flex flex-wrap gap-1.5">
-                                {unfilledSlots.division.positions
-                                  .filter(
-                                    (p) =>
-                                      p !== "Secretariat" &&
-                                      p !== "Independent Executive Member" &&
-                                      p !== "Independent Executive"
-                                  )
-                                  .concat(unfilledSlots.division.secretariatDepartments)
-                                  .map((pos) => (
-                                    <span
-                                      key={pos}
-                                      className="px-2.5 py-1 rounded-lg bg-[#F9FAF9] border border-[#BCC6BE] text-xs font-medium text-[#1E2A24] shadow-2xs"
-                                    >
-                                      {pos}
-                                    </span>
-                                  ))}
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              {unfilledSlots.sectorsList.map((sec) => {
-                                const secData = unfilledSlots.sectors[sec];
-                                const openList = (secData?.positions || [])
-                                  .filter(
-                                    (p) =>
-                                      p !== "Secretariat" &&
-                                      p !== "Executive Member" &&
-                                      p !== "Executive" &&
-                                      p !== "Old Secretariat Member (2025-26)" &&
-                                      p !== "Old Secretariat Member"
-                                  )
-                                  .concat(secData?.secretariatDepartments || []);
-                                return (
-                                  <div
-                                    key={sec}
-                                    className="p-3.5 rounded-xl border border-[#CED7D0] bg-[#E9EEEA] space-y-2"
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <p className="text-xs font-bold text-[#1A2620]">
-                                        {sec} SECTOR
-                                      </p>
-                                      <span className="px-2 py-0.5 rounded-full bg-[#D7E2DA] text-emerald-brand text-[11px] font-bold">
-                                        {openList.length} open
+                      {regFilter === "UNFILLED" ? (
+                        <div className="space-y-4">
+                          {unfilledSlots && (
+                            <>
+                              <div className="p-4 rounded-xl border border-[#CED7D0] bg-[#E9EEEA] space-y-2.5">
+                                <h3 className="text-xs font-bold text-emerald-brand">
+                                  Division Committee — Unfilled Positions
+                                </h3>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {unfilledSlots.division.positions
+                                    .filter(
+                                      (p) =>
+                                        p !== "Secretariat" &&
+                                        p !== "Independent Executive Member" &&
+                                        p !== "Independent Executive"
+                                    )
+                                    .concat(unfilledSlots.division.secretariatDepartments)
+                                    .map((pos) => (
+                                      <span
+                                        key={pos}
+                                        className="px-2.5 py-1 rounded-lg bg-[#F9FAF9] border border-[#BCC6BE] text-xs font-medium text-[#1E2A24] shadow-2xs"
+                                      >
+                                        {pos}
                                       </span>
-                                    </div>
-                                    {openList.length === 0 ? (
-                                      <p className="text-xs text-emerald-brand font-medium">
-                                        All unique positions filled
-                                      </p>
-                                    ) : (
-                                      <div className="flex flex-wrap gap-1.5">
-                                        {openList.map((pos) => (
-                                          <span
-                                            key={pos}
-                                            className="px-2 py-0.5 rounded-md bg-[#F9FAF9] border border-[#C2CCC4] text-[11px] font-medium text-[#2A3530]"
-                                          >
-                                            {pos}
-                                          </span>
-                                        ))}
+                                    ))}
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {unfilledSlots.sectorsList.map((sec) => {
+                                  const secData = unfilledSlots.sectors[sec];
+                                  const openList = (secData?.positions || [])
+                                    .filter(
+                                      (p) =>
+                                        p !== "Secretariat" &&
+                                        p !== "Executive Member" &&
+                                        p !== "Executive" &&
+                                        p !== "Old Secretariat Member (2025-26)" &&
+                                        p !== "Old Secretariat Member"
+                                    )
+                                    .concat(secData?.secretariatDepartments || []);
+                                  return (
+                                    <div
+                                      key={sec}
+                                      className="p-3.5 rounded-xl border border-[#CED7D0] bg-[#E9EEEA] space-y-2"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <p className="text-xs font-bold text-[#1A2620]">
+                                          {sec} SECTOR
+                                        </p>
+                                        <span className="px-2 py-0.5 rounded-full bg-[#D7E2DA] text-emerald-brand text-[11px] font-bold">
+                                          {openList.length} open
+                                        </span>
                                       </div>
+                                      {openList.length === 0 ? (
+                                        <p className="text-xs text-emerald-brand font-medium">
+                                          All unique positions filled
+                                        </p>
+                                      ) : (
+                                        <div className="flex flex-wrap gap-1.5">
+                                          {openList.map((pos) => (
+                                            <span
+                                              key={pos}
+                                              className="px-2 py-0.5 rounded-md bg-[#F9FAF9] border border-[#C2CCC4] text-[11px] font-medium text-[#2A3530]"
+                                            >
+                                              {pos}
+                                            </span>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div className="relative">
+                              <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                              <input
+                                type="text"
+                                value={regSearch}
+                                onChange={(e) => setRegSearch(e.target.value)}
+                                placeholder="Search name, code, phone..."
+                                className="w-full pl-8 pr-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                              />
+                            </div>
+                            <select
+                              value={regSectorFilter}
+                              onChange={(e) => setRegSectorFilter(e.target.value)}
+                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                            >
+                              <option value="ALL">All Sectors / Division</option>
+                              {sectorFilterOptions.map((s) => (
+                                <option key={s} value={s}>
+                                  {s}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              value={regPositionFilter}
+                              onChange={(e) => setRegPositionFilter(e.target.value)}
+                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                            >
+                              <option value="ALL">All Positions</option>
+                              {positionFilterOptions.map((p) => (
+                                <option key={p} value={p}>
+                                  {p}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          {filteredRegList.length === 0 ? (
+                            <p className="text-sm text-ink-muted py-4 text-center">
+                              No registrations match the current search/filter.
+                            </p>
+                          ) : (
+                            <div className="divide-y divide-line">
+                              {filteredRegList.map((r) => (
+                                <div
+                                  key={r.id}
+                                  className="py-3 flex flex-wrap items-center justify-between gap-2 text-sm"
+                                >
+                                  <div>
+                                    <p className="font-semibold text-ink">
+                                      {r.name}{" "}
+                                      <span className="font-mono text-xs text-ink-muted">
+                                        ({r.regCode})
+                                      </span>
+                                    </p>
+                                    <p className="text-xs text-ink-muted">
+                                      {r.committeeType === "SECTOR"
+                                        ? `${r.sectorName} Sector`
+                                        : "Division Committee"}{" "}
+                                      · {r.position}
+                                      {r.department ? ` (${r.department})` : ""} · Unit:{" "}
+                                      {r.unitName}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <a
+                                      href={`tel:+${r.phone}`}
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/10 hover:border-emerald-brand/40 font-mono text-xs font-medium text-emerald-brand transition-colors"
+                                    >
+                                      <Phone className="w-3.5 h-3.5" />
+                                      <span>+{r.phone}</span>
+                                    </a>
+                                    {admin.isSuperAdmin && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setEditError(null);
+                                            setEditingReg(r);
+                                          }}
+                                          title="Edit member"
+                                          className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-emerald-brand hover:border-emerald-brand/40 transition-colors cursor-pointer"
+                                        >
+                                          <Pencil className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteReg(r)}
+                                          title="Delete member"
+                                          className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      </>
                                     )}
                                   </div>
-                                );
-                              })}
+                                </div>
+                              ))
+                              }
                             </div>
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="space-y-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          <div className="relative">
-                            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <input
-                              type="text"
-                              value={regSearch}
-                              onChange={(e) => setRegSearch(e.target.value)}
-                              placeholder="Search name, code, phone..."
-                              className="w-full pl-8 pr-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                            />
-                          </div>
-                          <select
-                            value={regSectorFilter}
-                            onChange={(e) => setRegSectorFilter(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                          >
-                            <option value="ALL">All Sectors / Division</option>
-                            {sectorFilterOptions.map((s) => (
-                              <option key={s} value={s}>
-                                {s}
-                              </option>
-                            ))}
-                          </select>
-                          <select
-                            value={regPositionFilter}
-                            onChange={(e) => setRegPositionFilter(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                          >
-                            <option value="ALL">All Positions</option>
-                            {positionFilterOptions.map((p) => (
-                              <option key={p} value={p}>
-                                {p}
-                              </option>
-                            ))}
-                          </select>
+                          )}
                         </div>
+                      )}
+                    </div>
 
-                        {filteredRegList.length === 0 ? (
-                          <p className="text-sm text-ink-muted py-4 text-center">
-                            No registrations match the current search/filter.
+                    {/* Logged-in users who haven't completed registration yet */}
+                    < div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3" >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h2 className="font-display text-base font-bold text-ink">
+                            Logged In · Pending Registration ({pendingUsers.length})
+                          </h2>
+                          <p className="text-xs text-ink-muted">
+                            Users who verified OTP login but have not submitted the
+                            registration form yet.
+                          </p>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-gold-accent/20 text-ink text-xs font-semibold">
+                          Pending
+                        </span>
+                      </div>
+
+                      {
+                        pendingUsers.length === 0 ? (
+                          <p className="text-sm text-ink-muted py-3 text-center">
+                            No pending logged-in users.
                           </p>
                         ) : (
                           <div className="divide-y divide-line">
-                            {filteredRegList.map((r) => (
+                            {pendingUsers.map((u) => (
                               <div
-                                key={r.id}
-                                className="py-3 flex flex-wrap items-center justify-between gap-2 text-sm"
+                                key={u.phone}
+                                className="py-2.5 flex items-center justify-between gap-2 text-sm"
                               >
                                 <div>
-                                  <p className="font-semibold text-ink">
-                                    {r.name}{" "}
-                                    <span className="font-mono text-xs text-ink-muted">
-                                      ({r.regCode})
-                                    </span>
-                                  </p>
+                                  <p className="font-semibold text-ink">{u.name}</p>
                                   <p className="text-xs text-ink-muted">
-                                    {r.committeeType === "SECTOR"
-                                      ? `${r.sectorName} Sector`
-                                      : "Division Committee"}{" "}
-                                    · {r.position}
-                                    {r.department ? ` (${r.department})` : ""} · Unit:{" "}
-                                    {r.unitName}
+                                    Logged in:{" "}
+                                    {new Date(u.lastLoginAt).toLocaleString()}
                                   </p>
                                 </div>
                                 <div className="flex items-center gap-1.5">
                                   <a
-                                    href={`tel:+${r.phone}`}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/10 hover:border-emerald-brand/40 font-mono text-xs font-medium text-emerald-brand transition-colors"
+                                    href={`tel:+${u.phone}`}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/10 font-mono text-xs font-medium text-emerald-brand transition-colors"
                                   >
                                     <Phone className="w-3.5 h-3.5" />
-                                    <span>+{r.phone}</span>
+                                    <span>+{u.phone}</span>
                                   </a>
                                   {admin.isSuperAdmin && (
                                     <>
@@ -1712,17 +1789,17 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                                         type="button"
                                         onClick={() => {
                                           setEditError(null);
-                                          setEditingReg(r);
+                                          setEditingPending(u);
                                         }}
-                                        title="Edit member"
+                                        title="Edit pending user"
                                         className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-emerald-brand hover:border-emerald-brand/40 transition-colors cursor-pointer"
                                       >
                                         <Pencil className="w-3.5 h-3.5" />
                                       </button>
                                       <button
                                         type="button"
-                                        onClick={() => handleDeleteReg(r)}
-                                        title="Delete member"
+                                        onClick={() => handleDeletePending(u)}
+                                        title="Delete pending user"
                                         className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -1731,476 +1808,139 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                                   )}
                                 </div>
                               </div>
-                            ))
-                            }
+                            ))}
                           </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                        )
+                      }
+                    </div>
+                  </>
+              )}
 
-                  {/* Logged-in users who haven't completed registration yet */}
-                  < div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3" >
-                    <div className="flex items-center justify-between">
+                  {adminTab === "SUPER_ADMIN" && admin.isSuperAdmin && (
+                    <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
                       <div>
+                        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-brand mb-1">
+                          <Shield className="w-3.5 h-3.5" />
+                          <span>Super Admin Controls</span>
+                        </div>
                         <h2 className="font-display text-base font-bold text-ink">
-                          Logged In · Pending Registration ({pendingUsers.length})
+                          Manage Admins ({admins.length})
                         </h2>
                         <p className="text-xs text-ink-muted">
-                          Users who verified OTP login but have not submitted the
-                          registration form yet.
+                          Add or remove committee admins who can log in via WhatsApp OTP.
                         </p>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full bg-gold-accent/20 text-ink text-xs font-semibold">
-                        Pending
-                      </span>
-                    </div>
 
-                    {
-                      pendingUsers.length === 0 ? (
-                        <p className="text-sm text-ink-muted py-3 text-center">
-                          No pending logged-in users.
-                        </p>
-                      ) : (
-                        <div className="divide-y divide-line">
-                          {pendingUsers.map((u) => (
-                            <div
-                              key={u.phone}
-                              className="py-2.5 flex items-center justify-between gap-2 text-sm"
-                            >
-                              <div>
-                                <p className="font-semibold text-ink">{u.name}</p>
-                                <p className="text-xs text-ink-muted">
-                                  Logged in:{" "}
-                                  {new Date(u.lastLoginAt).toLocaleString()}
-                                </p>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <a
-                                  href={`tel:+${u.phone}`}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/10 font-mono text-xs font-medium text-emerald-brand transition-colors"
-                                >
-                                  <Phone className="w-3.5 h-3.5" />
-                                  <span>+{u.phone}</span>
-                                </a>
-                                {admin.isSuperAdmin && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setEditError(null);
-                                        setEditingPending(u);
-                                      }}
-                                      title="Edit pending user"
-                                      className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-emerald-brand hover:border-emerald-brand/40 transition-colors cursor-pointer"
-                                    >
-                                      <Pencil className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeletePending(u)}
-                                      title="Delete pending user"
-                                      className="p-1.5 rounded-lg border border-line bg-canvas text-ink-muted hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                          ))}
+                      {manageError && (
+                        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                          {manageError}
                         </div>
-                      )
-                    }
-                  </div>
-                </>
-              )}
-
-              {adminTab === "SUPER_ADMIN" && admin.isSuperAdmin && (
-                <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-brand mb-1">
-                      <Shield className="w-3.5 h-3.5" />
-                      <span>Super Admin Controls</span>
-                    </div>
-                    <h2 className="font-display text-base font-bold text-ink">
-                      Manage Admins ({admins.length})
-                    </h2>
-                    <p className="text-xs text-ink-muted">
-                      Add or remove committee admins who can log in via WhatsApp OTP.
-                    </p>
-                  </div>
-
-                  {manageError && (
-                    <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                      {manageError}
-                    </div>
-                  )}
-
-                  <form
-                    onSubmit={handleAddAdmin}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-2.5"
-                  >
-                    <input
-                      type="text"
-                      required
-                      value={newAdminName}
-                      onChange={(e) => setNewAdminName(e.target.value.toUpperCase())}
-                      placeholder="ADMIN NAME"
-                      className="sm:col-span-5 px-3 py-2 rounded-xl border border-line bg-canvas/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
-                    />
-                    <div className="sm:col-span-4 flex rounded-xl border border-line bg-canvas/50 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-brand/30 focus-within:border-emerald-brand">
-                      <span className="px-2.5 py-2 bg-canvas border-r border-line font-mono text-xs font-semibold text-ink">
-                        +91
-                      </span>
-                      <input
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={10}
-                        required
-                        value={newAdminPhone}
-                        onChange={(e) =>
-                          setNewAdminPhone(e.target.value.replace(/\D/g, ""))
-                        }
-                        placeholder="10-digit phone"
-                        className="w-full px-2.5 py-2 bg-transparent font-mono text-xs text-ink focus:outline-none"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={managingAdmin}
-                      className="sm:col-span-3 py-2 px-3 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      {managingAdmin ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <UserPlus className="w-3.5 h-3.5" />
                       )}
-                      <span>Add Admin</span>
-                    </button>
-                  </form>
 
-                  <div className="divide-y divide-line">
-                    {admins.map((a) => (
-                      <div
-                        key={a.id}
-                        className="py-2.5 flex items-center justify-between gap-2"
+                      <form
+                        onSubmit={handleAddAdmin}
+                        className="grid grid-cols-1 sm:grid-cols-12 gap-2.5"
                       >
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-sm font-semibold text-ink">
-                            {a.name}
-                          </span>
-                          <span className="font-mono text-xs text-ink-muted">
-                            {a.maskedPhone}
-                          </span>
-                          {a.isSuperAdmin && (
-                            <span className="px-2 py-0.5 rounded-full bg-gold-accent/20 text-ink text-[11px] font-semibold">
-                              Super Admin
-                            </span>
-                          )}
-                        </div>
-                        {!a.isSuperAdmin && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveAdmin(a.id)}
-                            className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                            title="Remove admin"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-xs font-bold text-ink">
-                        Attendance Audit Logs ({auditLogs.length})
-                      </h3>
-                      <p className="text-[11px] text-ink-muted">
-                        Permanently clear all recorded attendance mark/unmark audit entries.
-                      </p>
-                    </div>
-                    {confirmClearAudit ? (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={handleClearAuditLogs}
-                          disabled={clearingAuditLogs}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
-                        >
-                          {clearingAuditLogs ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-3.5 h-3.5" />
-                          )}
-                          <span>Confirm Clear All</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmClearAudit(false)}
-                          className="px-3 py-1.5 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={auditLogs.length === 0}
-                        onClick={() => setConfirmClearAudit(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-700 text-xs font-semibold cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Clear Audit Logs</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {adminTab === "OVERVIEW" && (
-                <div className="space-y-4">
-                  <form
-                    onSubmit={handleSaveEventSettings}
-                    className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-emerald-brand" />
-                          <span>Event Schedule &amp; Venue</span>
-                        </h2>
-                        <p className="text-xs text-ink-muted">
-                          Updates the live countdown on user dashboards. When
-                          server time reaches this schedule, the programme begins
-                          automatically.
-                        </p>
-                      </div>
-                      {adminEvent?.hasBegun && (
-                        <span className="px-2.5 py-1 rounded-full bg-emerald-brand/10 text-emerald-brand text-xs font-semibold">
-                          Programme Active
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-xs font-medium text-ink-muted mb-1">
-                          Event Date
-                        </label>
-                        <input
-                          type="date"
-                          required
-                          value={eventForm.eventDate}
-                          onChange={(e) =>
-                            setEventForm((f) => ({
-                              ...f,
-                              eventDate: e.target.value,
-                            }))
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-ink-muted mb-1">
-                          Start Time (IST)
-                        </label>
-                        <input
-                          type="time"
-                          required
-                          value={eventForm.eventTime}
-                          onChange={(e) =>
-                            setEventForm((f) => ({
-                              ...f,
-                              eventTime: e.target.value,
-                            }))
-                          }
-                          className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-ink-muted mb-1">
-                          Venue
-                        </label>
                         <input
                           type="text"
                           required
-                          value={eventForm.venue}
-                          onChange={(e) =>
-                            setEventForm((f) => ({
-                              ...f,
-                              venue: e.target.value,
-                            }))
-                          }
-                          placeholder="Morayur"
-                          className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                          value={newAdminName}
+                          onChange={(e) => setNewAdminName(e.target.value.toUpperCase())}
+                          placeholder="ADMIN NAME"
+                          className="sm:col-span-5 px-3 py-2 rounded-xl border border-line bg-canvas/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
                         />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      {eventSaveMsg ? (
-                        <p className="text-xs font-medium text-emerald-brand">
-                          {eventSaveMsg}
-                        </p>
-                      ) : (
-                        <span />
-                      )}
-                      <button
-                        type="submit"
-                        disabled={savingEvent}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
-                      >
-                        {savingEvent && (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        )}
-                        <span>Save Event Schedule</span>
-                      </button>
-                    </div>
-                  </form>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
-                      <p className="text-xs font-semibold text-ink-muted">
-                        Attendance Overview
-                      </p>
-                      <p className="font-display text-2xl font-bold text-ink">
-                        {commOverview?.attendance.present ??
-                          registrations.filter((r) => r.attended).length}{" "}
-                        <span className="text-sm font-normal text-ink-muted">
-                          /{" "}
-                          {commOverview?.attendance.totalRegistered ??
-                            registrations.length}
-                        </span>
-                      </p>
-                      <p className="text-xs text-amber-700 font-medium">
-                        Pending:{" "}
-                        {commOverview?.attendance.pending ??
-                          registrations.filter((r) => !r.attended).length}
-                      </p>
-                    </div>
-
-                    <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
-                      <p className="text-xs font-semibold text-ink-muted">
-                        Bulk WhatsApp Messaging
-                      </p>
-                      <p className="font-display text-2xl font-bold text-emerald-brand">
-                        {commOverview?.messaging.sent ?? 0}{" "}
-                        <span className="text-sm font-normal text-ink-muted">
-                          sent
-                        </span>
-                      </p>
-                      <p className="text-xs text-ink-muted">
-                        Failed: {commOverview?.messaging.failed ?? 0} · Queued:{" "}
-                        {commOverview?.messaging.pending ?? 0}
-                      </p>
-                    </div>
-
-                    <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
-                      <p className="text-xs font-semibold text-ink-muted">
-                        Bulk Voice Calling
-                      </p>
-                      <p className="font-display text-2xl font-bold text-ink">
-                        {commOverview?.calling.answered ?? 0}{" "}
-                        <span className="text-sm font-normal text-ink-muted">
-                          answered
-                        </span>
-                      </p>
-                      <p className="text-xs text-ink-muted">
-                        Missed: {commOverview?.calling.notAnswered ?? 0} ·
-                        Failed: {commOverview?.calling.failed ?? 0}
-                      </p>
-                    </div>
-                  </div>
-
-                  {bulkJobs.length > 0 && (
-                    <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-display text-sm font-bold text-ink">
-                          Recent Bulk Jobs ({bulkJobs.length})
-                        </h3>
+                        <div className="sm:col-span-4 flex rounded-xl border border-line bg-canvas/50 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-brand/30 focus-within:border-emerald-brand">
+                          <span className="px-2.5 py-2 bg-canvas border-r border-line font-mono text-xs font-semibold text-ink">
+                            +91
+                          </span>
+                          <input
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={10}
+                            required
+                            value={newAdminPhone}
+                            onChange={(e) =>
+                              setNewAdminPhone(e.target.value.replace(/\D/g, ""))
+                            }
+                            placeholder="10-digit phone"
+                            className="w-full px-2.5 py-2 bg-transparent font-mono text-xs text-ink focus:outline-none"
+                          />
+                        </div>
                         <button
-                          type="button"
-                          onClick={handleClearBulkJobs}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                          type="submit"
+                          disabled={managingAdmin}
+                          className="sm:col-span-3 py-2 px-3 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <Trash2 className="w-3 h-3" />
-                          <span>Clear All</span>
+                          {managingAdmin ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <UserPlus className="w-3.5 h-3.5" />
+                          )}
+                          <span>Add Admin</span>
                         </button>
-                      </div>
+                      </form>
+
                       <div className="divide-y divide-line">
-                        {bulkJobs.slice(0, 10).map((job) => (
+                        {admins.map((a) => (
                           <div
-                            key={job.id}
-                            className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            key={a.id}
+                            className="py-2.5 flex items-center justify-between gap-2"
                           >
-                            <div>
-                              <p className="font-semibold text-ink">
-                                #{job.id} ·{" "}
-                                {job.type === "BULK_CALL"
-                                  ? "Bulk Voice Call"
-                                  : `Bulk WhatsApp (${job.section})`}
-                              </p>
-                              <p className="text-ink-muted">
-                                {new Date(job.createdAt).toLocaleString()}
-                              </p>
+                            <div className="flex items-center gap-2.5">
+                              <span className="text-sm font-semibold text-ink">
+                                {a.name}
+                              </span>
+                              <span className="font-mono text-xs text-ink-muted">
+                                {a.maskedPhone}
+                              </span>
+                              {a.isSuperAdmin && (
+                                <span className="px-2 py-0.5 rounded-full bg-gold-accent/20 text-ink text-[11px] font-semibold">
+                                  Super Admin
+                                </span>
+                              )}
                             </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-ink-muted">
-                                {job.type === "BULK_CALL"
-                                  ? job.completedCount ?? job.sentCount
-                                  : job.sentCount}
-                                /{job.totalCount}
-                                {job.failedCount > 0
-                                  ? ` (${job.failedCount} failed)`
-                                  : ""}
-                              </span>
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-brand/10 text-emerald-brand font-semibold">
-                                {job.status}
-                              </span>
+                            {!a.isSuperAdmin && (
                               <button
                                 type="button"
-                                onClick={() => handleDeleteBulkJob(job.id)}
-                                title="Delete job"
-                                aria-label="Delete job"
+                                onClick={() => handleRemoveAdmin(a.id)}
                                 className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                title="Remove admin"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-4 h-4" />
                               </button>
-                            </div>
+                            )}
                           </div>
                         ))}
                       </div>
-                    </div>
-                  )}
 
-                  <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-display text-sm font-bold text-ink">
-                        Attendance Audit Logs ({auditLogs.length})
-                      </h3>
-                      {admin.isSuperAdmin && auditLogs.length > 0 && (
-                        confirmClearAudit ? (
+                      <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-xs font-bold text-ink">
+                            Attendance Audit Logs ({auditLogs.length})
+                          </h3>
+                          <p className="text-[11px] text-ink-muted">
+                            Permanently clear all recorded attendance mark/unmark audit entries.
+                          </p>
+                        </div>
+                        {confirmClearAudit ? (
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={handleClearAuditLogs}
                               disabled={clearingAuditLogs}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
                             >
                               {clearingAuditLogs ? (
-                                <Loader2 className="w-3 h-3 animate-spin" />
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
                               ) : (
-                                <Trash2 className="w-3 h-3" />
+                                <Trash2 className="w-3.5 h-3.5" />
                               )}
-                              <span>Confirm Clear</span>
+                              <span>Confirm Clear All</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmClearAudit(false)}
-                              className="px-2.5 py-1 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -2208,49 +1948,309 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                         ) : (
                           <button
                             type="button"
+                            disabled={auditLogs.length === 0}
                             onClick={() => setConfirmClearAudit(true)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-700 text-xs font-semibold cursor-pointer"
                           >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Clear All</span>
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Clear Audit Logs</span>
                           </button>
-                        )
-                      )}
-                    </div>
-                    {auditLogs.length === 0 ? (
-                      <p className="text-xs text-ink-muted">
-                        No attendance actions recorded yet.
-                      </p>
-                    ) : (
-                      <div className="divide-y divide-line">
-                        {auditLogs.slice(0, 20).map((log) => (
-                          <div
-                            key={log.id}
-                            className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                          >
-                            <div>
-                              <p className="font-semibold text-ink">
-                                {log.memberName}{" "}
-                                <span className="font-mono text-ink-muted">
-                                  ({log.regCode})
-                                </span>
-                              </p>
-                              <p className="text-ink-muted">
-                                {log.action} by {log.adminName}
-                              </p>
-                            </div>
-                            <span className="font-mono text-[11px] text-ink-muted">
-                              {new Date(log.createdAt).toLocaleString()}
-                            </span>
-                          </div>
-                        ))}
+                        )}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
+
+                  {adminTab === "OVERVIEW" && (
+                    <div className="space-y-4">
+                      <form
+                        onSubmit={handleSaveEventSettings}
+                        className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
+                              <Calendar className="w-4 h-4 text-emerald-brand" />
+                              <span>Event Schedule &amp; Venue</span>
+                            </h2>
+                            <p className="text-xs text-ink-muted">
+                              Updates the live countdown on user dashboards. When
+                              server time reaches this schedule, the programme begins
+                              automatically.
+                            </p>
+                          </div>
+                          {adminEvent?.hasBegun && (
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-brand/10 text-emerald-brand text-xs font-semibold">
+                              Programme Active
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div>
+                            <label className="block text-xs font-medium text-ink-muted mb-1">
+                              Event Date
+                            </label>
+                            <input
+                              type="date"
+                              required
+                              value={eventForm.eventDate}
+                              onChange={(e) =>
+                                setEventForm((f) => ({
+                                  ...f,
+                                  eventDate: e.target.value,
+                                }))
+                              }
+                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-ink-muted mb-1">
+                              Start Time (IST)
+                            </label>
+                            <input
+                              type="time"
+                              required
+                              value={eventForm.eventTime}
+                              onChange={(e) =>
+                                setEventForm((f) => ({
+                                  ...f,
+                                  eventTime: e.target.value,
+                                }))
+                              }
+                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-ink-muted mb-1">
+                              Venue
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={eventForm.venue}
+                              onChange={(e) =>
+                                setEventForm((f) => ({
+                                  ...f,
+                                  venue: e.target.value,
+                                }))
+                              }
+                              placeholder="Morayur"
+                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          {eventSaveMsg ? (
+                            <p className="text-xs font-medium text-emerald-brand">
+                              {eventSaveMsg}
+                            </p>
+                          ) : (
+                            <span />
+                          )}
+                          <button
+                            type="submit"
+                            disabled={savingEvent}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                          >
+                            {savingEvent && (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            )}
+                            <span>Save Event Schedule</span>
+                          </button>
+                        </div>
+                      </form>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
+                          <p className="text-xs font-semibold text-ink-muted">
+                            Attendance Overview
+                          </p>
+                          <p className="font-display text-2xl font-bold text-ink">
+                            {commOverview?.attendance.present ??
+                              registrations.filter((r) => r.attended).length}{" "}
+                            <span className="text-sm font-normal text-ink-muted">
+                              /{" "}
+                              {commOverview?.attendance.totalRegistered ??
+                                registrations.length}
+                            </span>
+                          </p>
+                          <p className="text-xs text-amber-700 font-medium">
+                            Pending:{" "}
+                            {commOverview?.attendance.pending ??
+                              registrations.filter((r) => !r.attended).length}
+                          </p>
+                        </div>
+
+                        <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
+                          <p className="text-xs font-semibold text-ink-muted">
+                            Bulk WhatsApp Messaging
+                          </p>
+                          <p className="font-display text-2xl font-bold text-emerald-brand">
+                            {commOverview?.messaging.sent ?? 0}{" "}
+                            <span className="text-sm font-normal text-ink-muted">
+                              sent
+                            </span>
+                          </p>
+                          <p className="text-xs text-ink-muted">
+                            Failed: {commOverview?.messaging.failed ?? 0} · Queued:{" "}
+                            {commOverview?.messaging.pending ?? 0}
+                          </p>
+                        </div>
+
+                        <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
+                          <p className="text-xs font-semibold text-ink-muted">
+                            Bulk Voice Calling
+                          </p>
+                          <p className="font-display text-2xl font-bold text-ink">
+                            {commOverview?.calling.answered ?? 0}{" "}
+                            <span className="text-sm font-normal text-ink-muted">
+                              answered
+                            </span>
+                          </p>
+                          <p className="text-xs text-ink-muted">
+                            Missed: {commOverview?.calling.notAnswered ?? 0} ·
+                            Failed: {commOverview?.calling.failed ?? 0}
+                          </p>
+                        </div>
+                      </div>
+
+                      {bulkJobs.length > 0 && (
+                        <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="font-display text-sm font-bold text-ink">
+                              Recent Bulk Jobs ({bulkJobs.length})
+                            </h3>
+                            <button
+                              type="button"
+                              onClick={handleClearBulkJobs}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Clear All</span>
+                            </button>
+                          </div>
+                          <div className="divide-y divide-line">
+                            {bulkJobs.slice(0, 10).map((job) => (
+                              <div
+                                key={job.id}
+                                className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                              >
+                                <div>
+                                  <p className="font-semibold text-ink">
+                                    #{job.id} ·{" "}
+                                    {job.type === "BULK_CALL"
+                                      ? "Bulk Voice Call"
+                                      : `Bulk WhatsApp (${job.section})`}
+                                  </p>
+                                  <p className="text-ink-muted">
+                                    {new Date(job.createdAt).toLocaleString()}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-ink-muted">
+                                    {job.type === "BULK_CALL"
+                                      ? job.completedCount ?? job.sentCount
+                                      : job.sentCount}
+                                    /{job.totalCount}
+                                    {job.failedCount > 0
+                                      ? ` (${job.failedCount} failed)`
+                                      : ""}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-brand/10 text-emerald-brand font-semibold">
+                                    {job.status}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteBulkJob(job.id)}
+                                    title="Delete job"
+                                    aria-label="Delete job"
+                                    className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="font-display text-sm font-bold text-ink">
+                            Attendance Audit Logs ({auditLogs.length})
+                          </h3>
+                          {admin.isSuperAdmin && auditLogs.length > 0 && (
+                            confirmClearAudit ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={handleClearAuditLogs}
+                                  disabled={clearingAuditLogs}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                                >
+                                  {clearingAuditLogs ? (
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <Trash2 className="w-3 h-3" />
+                                  )}
+                                  <span>Confirm Clear</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmClearAudit(false)}
+                                  className="px-2.5 py-1 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmClearAudit(true)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span>Clear All</span>
+                              </button>
+                            )
+                          )}
+                        </div>
+                        {auditLogs.length === 0 ? (
+                          <p className="text-xs text-ink-muted">
+                            No attendance actions recorded yet.
+                          </p>
+                        ) : (
+                          <div className="divide-y divide-line">
+                            {auditLogs.slice(0, 20).map((log) => (
+                              <div
+                                key={log.id}
+                                className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                              >
+                                <div>
+                                  <p className="font-semibold text-ink">
+                                    {log.memberName}{" "}
+                                    <span className="font-mono text-ink-muted">
+                                      ({log.regCode})
+                                    </span>
+                                  </p>
+                                  <p className="text-ink-muted">
+                                    {log.action} by {log.adminName}
+                                  </p>
+                                </div>
+                                <span className="font-mono text-[11px] text-ink-muted">
+                                  {new Date(log.createdAt).toLocaleString()}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
             </div>
-          </div>
         </main>
 
         {bulkMsgModal && (
@@ -3696,35 +3696,35 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
     <div className="min-h-screen bg-canvas flex flex-col lg:grid lg:grid-cols-12">
       <aside className="lg:col-span-5 bg-emerald-brand text-white px-6 py-8 lg:p-12 flex flex-col justify-between">
         <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 text-xs sm:text-sm font-semibold text-white/95 mb-5">
-              <Calendar className="w-4 h-4 text-gold-accent" />
-              <span>{timeLeft.dateLabel} · {timeLeft.timeLabel}</span>
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
-              <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">
-                SSF
-              </span>{" "}
-              Kondotty Division
-              <span className="block text-white/85 font-semibold mt-1 text-xl sm:text-2xl">
-                Annual Students Council
-              </span>
-            </h1>
-            <p className="mt-4 text-sm text-white/75 max-w-sm leading-relaxed">
-              Verify your WhatsApp number once to access council registration and
-              your digital pass.
-            </p>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 text-xs sm:text-sm font-semibold text-white/95 mb-5">
+            <Calendar className="w-4 h-4 text-gold-accent" />
+            <span>{timeLeft.dateLabel} · {timeLeft.timeLabel}</span>
           </div>
+          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">
+              SSF
+            </span>{" "}
+            Kondotty Division
+            <span className="block text-white/85 font-semibold mt-1 text-xl sm:text-2xl">
+              Annual Students Council
+            </span>
+          </h1>
+          <p className="mt-4 text-sm text-white/75 max-w-sm leading-relaxed">
+            Verify your WhatsApp number once to access council registration and
+            your digital pass.
+          </p>
+        </div>
 
-          <div className="mt-6 pt-5 border-t border-white/15 space-y-1.5">
-            <p className="text-xs sm:text-sm font-semibold text-white/80">
-              {timeLeft.dateLabel} · {timeLeft.timeLabel} · {timeLeft.venue}
-            </p>
-            <p className="font-mono text-lg sm:text-xl font-bold tracking-tight text-gold-accent">
-              {timeLeft.hasBegun
-                ? "The Programme Has Begun!"
-                : `${timeLeft.days}d ${String(timeLeft.hours).padStart(2, "0")}h ${String(timeLeft.minutes).padStart(2, "0")}m ${String(timeLeft.seconds).padStart(2, "0")}s left`}
-            </p>
-          </div>
+        <div className="mt-6 pt-5 border-t border-white/15 space-y-1.5">
+          <p className="text-xs sm:text-sm font-semibold text-white/80">
+            {timeLeft.dateLabel} · {timeLeft.timeLabel} · {timeLeft.venue}
+          </p>
+          <p className="font-mono text-lg sm:text-xl font-bold tracking-tight text-gold-accent">
+            {timeLeft.hasBegun
+              ? "The Programme Has Begun!"
+              : `${timeLeft.days}d ${String(timeLeft.hours).padStart(2, "0")}h ${String(timeLeft.minutes).padStart(2, "0")}m ${String(timeLeft.seconds).padStart(2, "0")}s left`}
+          </p>
+        </div>
       </aside>
 
       <main className="lg:col-span-7 flex items-center justify-center px-4 py-8 sm:px-8 bg-[#F1F5F2]">
