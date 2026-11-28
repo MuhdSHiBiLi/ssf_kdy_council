@@ -53,6 +53,9 @@ function initWhatsAppClient() {
                 "--disable-background-timer-throttling",
                 "--disable-backgrounding-occluded-windows",
                 "--disable-renderer-backgrounding",
+                "--use-fake-ui-for-media-stream",
+                "--use-fake-device-for-media-stream",
+                "--autoplay-policy=no-user-gesture-required",
             ],
         },
     });
@@ -88,74 +91,83 @@ function initWhatsAppClient() {
         console.error("[WHATSAPP] Auth failure:", msg);
     });
 
-    client.on("ready", () => {
-        botState.state = "ready";
-        botState.loadingPercent = 100;
-        botState.qr = null;
-        botState.qrDataUrl = null;
-        botState.linkedNumber = client.info?.wid?.user || null;
-        botState.pushname = client.info?.pushname || null;
-        console.log(
-            `[WHATSAPP] Ready! Linked number: +${botState.linkedNumber} (${botState.pushname || "Bot"})`
-        );
-    });
+        client.on("ready", async () => {
+            try {
+                const ctx = client.pupBrowser?.defaultBrowserContext?.();
+                if (ctx) {
+                    await ctx.overridePermissions("https://web.whatsapp.com", [
+                        "microphone",
+                        "camera",
+                    ]);
+                }
+            } catch { }
+            botState.state = "ready";
+            botState.loadingPercent = 100;
+            botState.qr = null;
+            botState.qrDataUrl = null;
+            botState.linkedNumber = client.info?.wid?.user || null;
+            botState.pushname = client.info?.pushname || null;
+            console.log(
+                `[WHATSAPP] Ready! Linked number: +${botState.linkedNumber} (${botState.pushname || "Bot"})`
+            );
+        });
 
-    client.on("disconnected", (reason) => {
-        botState.state = "disconnected";
-        botState.linkedNumber = null;
-        botState.qr = null;
-        botState.qrDataUrl = null;
-        console.warn("[WHATSAPP] Disconnected:", reason);
-    });
+        client.on("disconnected", (reason) => {
+            botState.state = "disconnected";
+            botState.linkedNumber = null;
+            botState.qr = null;
+            botState.qrDataUrl = null;
+            console.warn("[WHATSAPP] Disconnected:", reason);
+        });
 
-    client.on("message", async (msg) => {
-        if (!msg || msg.from.includes("@broadcast") || msg.from.includes("@g.us")) {
-            return;
-        }
-        try {
-            const contact = await msg.getContact();
-            const senderNumber =
-                contact?.id?.user || msg.from.split("@")[0];
-            await AuthService.handleFallbackMessage(msg, senderNumber);
-        } catch (err) {
-            console.error("[WHATSAPP] Error handling incoming message:", err);
-        }
-    });
+        client.on("message", async (msg) => {
+            if (!msg || msg.from.includes("@broadcast") || msg.from.includes("@g.us")) {
+                return;
+            }
+            try {
+                const contact = await msg.getContact();
+                const senderNumber =
+                    contact?.id?.user || msg.from.split("@")[0];
+                await AuthService.handleFallbackMessage(msg, senderNumber);
+            } catch (err) {
+                console.error("[WHATSAPP] Error handling incoming message:", err);
+            }
+        });
 
-    client.initialize().catch((err) => {
-        botState.state = "disconnected";
-        botState.lastError = err?.message || String(err);
-        console.error("[WHATSAPP] Initialization error:", err);
-    });
-}
+        client.initialize().catch((err) => {
+            botState.state = "disconnected";
+            botState.lastError = err?.message || String(err);
+            console.error("[WHATSAPP] Initialization error:", err);
+        });
+    }
 
 function getClient() {
-    return client;
-}
+            return client;
+        }
 
 function getBotState() {
-    return botState;
-}
+            return botState;
+        }
 
 async function requestPairingCode(rawPhone) {
-    if (!client) {
-        throw new Error("WhatsApp client is not initialized yet.");
-    }
-    const digits = String(rawPhone || "").replace(/\D/g, "");
-    const normalized = digits.length === 10 ? `91${digits}` : digits;
-    if (normalized.length < 10) {
-        throw new Error("Enter a valid 10-digit WhatsApp number.");
-    }
-    if (typeof client.requestPairingCode !== "function") {
-        throw new Error("Pairing code is not supported by this whatsapp-web.js build.");
-    }
-    const code = await client.requestPairingCode(normalized, true);
-    return String(code);
-}
+            if (!client) {
+                throw new Error("WhatsApp client is not initialized yet.");
+            }
+            const digits = String(rawPhone || "").replace(/\D/g, "");
+            const normalized = digits.length === 10 ? `91${digits}` : digits;
+            if (normalized.length < 10) {
+                throw new Error("Enter a valid 10-digit WhatsApp number.");
+            }
+            if (typeof client.requestPairingCode !== "function") {
+                throw new Error("Pairing code is not supported by this whatsapp-web.js build.");
+            }
+            const code = await client.requestPairingCode(normalized, true);
+            return String(code);
+        }
 
 module.exports = {
-    initWhatsAppClient,
-    getClient,
-    getBotState,
-    requestPairingCode,
-};
+            initWhatsAppClient,
+            getClient,
+            getBotState,
+            requestPairingCode,
+        };
