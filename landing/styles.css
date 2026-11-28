@@ -54,9 +54,12 @@ a {
 .brand-ssf {
   display: inline-block;
   vertical-align: -0.04em;
+  vertical-align: baseline;
   font-size: clamp(0.98rem, 3.6vw, 1.5rem);
   width: 2.18em;
   height: 0.8em;
+  width: 1.96em;
+  height: 0.72em;
   text-indent: -9999px;
   overflow: hidden;
   white-space: nowrap;

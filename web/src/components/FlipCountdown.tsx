@@ -326,7 +326,7 @@ export default function FlipCountdown({
     };
   }, []);
 
-  // Play flip-clock sound aligned with the 250ms flap movement
+  // Play flip-clock sound frame-synced with the 340ms (160ms top + 180ms bottom) flap landing
   useEffect(() => {
     if (seconds === prevSecRef.current) return;
     prevSecRef.current = seconds;
@@ -346,10 +346,14 @@ export default function FlipCountdown({
     }
 
     setNeedsTapToUnlock(false);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(master);
-    src.start(ctx.currentTime + 0.18);
+    const rafId = requestAnimationFrame(() => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(master);
+      // Buffer stage-2 landing clack is at +0.036s; starting at +0.30s lands clack at 0.336s (~340ms)
+      src.start(ctx.currentTime + 0.30);
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [seconds]);
 
   const toggleSound = () => {
