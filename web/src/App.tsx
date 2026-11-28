@@ -3696,9 +3696,6 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
     <div className="min-h-screen bg-canvas flex flex-col lg:grid lg:grid-cols-12">
       <aside className="lg:col-span-5 bg-emerald-brand text-white px-6 py-8 lg:p-12 flex flex-col justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-white/90 mb-6">
-            <Calendar className="w-3.5 h-3.5 text-gold-accent" />
-            <span>December 11, 2026</span>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 text-xs sm:text-sm font-semibold text-white/95 mb-5">
               <Calendar className="w-4 h-4 text-gold-accent" />
               <span>{timeLeft.dateLabel} · {timeLeft.timeLabel}</span>
@@ -3718,288 +3715,283 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
             </p>
           </div>
 
-          <div className="hidden lg:block pt-8 border-t border-white/15 text-xs text-white/70 font-mono">
-            Dec 11, 6:00 PM · {timeLeft.days}d{" "}
-            {String(timeLeft.hours).padStart(2, "0")}h{" "}
-            {String(timeLeft.minutes).padStart(2, "0")}m{" "}
-            {String(timeLeft.seconds).padStart(2, "0")}s left
-            <div className="mt-6 pt-5 border-t border-white/15 space-y-1.5">
-              <p className="text-xs sm:text-sm font-semibold text-white/80">
-                {timeLeft.dateLabel} · {timeLeft.timeLabel} · {timeLeft.venue}
-              </p>
-              <p className="font-mono text-lg sm:text-xl font-bold tracking-tight text-gold-accent">
-                {timeLeft.hasBegun
-                  ? "The Programme Has Begun!"
-                  : `${timeLeft.days}d ${String(timeLeft.hours).padStart(2, "0")}h ${String(timeLeft.minutes).padStart(2, "0")}m ${String(timeLeft.seconds).padStart(2, "0")}s left`}
-              </p>
-            </div>
-          </aside>
+          <div className="mt-6 pt-5 border-t border-white/15 space-y-1.5">
+            <p className="text-xs sm:text-sm font-semibold text-white/80">
+              {timeLeft.dateLabel} · {timeLeft.timeLabel} · {timeLeft.venue}
+            </p>
+            <p className="font-mono text-lg sm:text-xl font-bold tracking-tight text-gold-accent">
+              {timeLeft.hasBegun
+                ? "The Programme Has Begun!"
+                : `${timeLeft.days}d ${String(timeLeft.hours).padStart(2, "0")}h ${String(timeLeft.minutes).padStart(2, "0")}m ${String(timeLeft.seconds).padStart(2, "0")}s left`}
+            </p>
+          </div>
+      </aside>
 
-          <main className="lg:col-span-7 flex items-center justify-center px-4 py-8 sm:px-8 bg-[#F1F5F2]">
-            <div className="w-full max-w-md space-y-4">
-              <InstallAppBanner />
-              <div className="bg-surface border border-[#CFE0D7] border-t-4 border-t-emerald-brand rounded-2xl p-6 sm:p-8 shadow-md shadow-emerald-brand/5">
-                {step === "login" ? (
-                  <form onSubmit={handleSendOtp} className="space-y-5">
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-ink">
-                        Sign in with WhatsApp
-                      </h2>
-                      <p className="mt-1 text-sm text-ink-muted">
-                        We will send a one-time code to your WhatsApp number.
-                      </p>
-                    </div>
-
-                    {error && (
-                      <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                        {error}
-                      </div>
-                    )}
-
-                    <div>
-                      <label
-                        htmlFor="name"
-                        className="block text-sm font-medium text-ink mb-1.5"
-                      >
-                        Full Name
-                      </label>
-                      <div className="relative">
-                        <User className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          id="name"
-                          type="text"
-                          required
-                          readOnly={nameLocked}
-                          value={name}
-                          onChange={(e) => {
-                            if (!nameLocked) setName(e.target.value.toUpperCase());
-                          }}
-                          placeholder="Enter your name"
-                          className={`w-full pl-10 pr-9 py-2.5 rounded-xl border border-[#C8D7CF] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand ${nameLocked ? "bg-emerald-brand/5 font-medium" : "bg-[#F7FAF8]"
-                            }`}
-                        />
-                        {nameLocked && (
-                          <Lock className="w-4 h-4 text-emerald-brand absolute right-3.5 top-1/2 -translate-y-1/2" />
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="phone"
-                        className="block text-sm font-medium text-ink mb-1.5"
-                      >
-                        WhatsApp Number
-                      </label>
-                      <div className="flex rounded-xl border border-[#C8D7CF] bg-[#F7FAF8] focus-within:ring-2 focus-within:ring-emerald-brand/30 focus-within:border-emerald-brand overflow-hidden">
-                        <span className="inline-flex items-center gap-1.5 px-3.5 bg-[#EAF1ED] border-r border-[#C8D7CF] font-mono text-sm font-semibold text-ink">
-                          <Phone className="w-3.5 h-3.5 text-emerald-brand" />
-                          +91
-                        </span>
-                        <input
-                          id="phone"
-                          type="tel"
-                          inputMode="numeric"
-                          maxLength={10}
-                          required
-                          value={phone}
-                          onChange={(e) => handlePhoneChange(e.target.value)}
-                          placeholder="10-digit mobile number"
-                          className="w-full px-3.5 py-2.5 bg-transparent font-mono text-sm text-ink focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full py-2.5 px-4 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                    >
-                      {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                      <span>Send verification code</span>
-                    </button>
-                    <div className="pt-2 border-t border-line flex items-center justify-center">
-                      <button
-                        type="button"
-                        onClick={onSwitchToAdmin}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-emerald-brand transition-colors cursor-pointer"
-                      >
-                        <Shield className="w-3.5 h-3.5" />
-                        <span>Admin Panel Login</span>
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      submitUserOtp(otp);
-                    }}
-                    className="space-y-5"
-                  >
-                    <div>
-                      <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-brand mb-2">
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>Code sent to +91 {phone} on WhatsApp</span>
-                      </div>
-                      <h2 className="font-display text-xl font-bold text-ink">
-                        Enter verification code
-                      </h2>
-                      <p className="mt-1 text-sm text-ink-muted">
-                        Verifies automatically as soon as you type all 6 digits.
-                      </p>
-                    </div>
-
-                    {error && (
-                      <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                        {error}
-                      </div>
-                    )}
-
-                    <div>
-                      <label
-                        htmlFor="otp"
-                        className="block text-sm font-medium text-ink mb-1.5"
-                      >
-                        Verification Code
-                      </label>
-                      <OtpBoxes
-                        value={otp}
-                        onChange={(val) => {
-                          if (error) setError(null);
-                          setOtp(val);
-                        }}
-                        onComplete={submitUserOtp}
-                        disabled={loading}
-                        shakeKey={otpShakeKey}
-                        hasError={Boolean(error)}
-                      />
-                    </div>
-
-                    {loading && (
-                      <div className="flex items-center justify-center gap-2 text-xs text-emerald-brand font-medium">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Verifying...</span>
-                      </div>
-                    )}
-
-                    <div className="pt-3 border-t border-line flex flex-col items-center gap-2 text-center">
-                      {fallbackSecondsLeft > 0 ? (
-                        <p className="text-xs text-ink-muted">
-                          Didn&apos;t receive the code? Direct WhatsApp option in{" "}
-                          <span className="font-mono font-semibold text-ink">
-                            {fallbackSecondsLeft}s
-                          </span>
-                        </p>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={handleFallbackWhatsApp}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/5 text-xs font-medium text-emerald-brand transition-colors cursor-pointer"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                            <span>Verify directly via WhatsApp</span>
-                          </button>
-                          {pollingActive && (
-                            <p className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                              <Loader2 className="w-3 h-3 animate-spin text-emerald-brand" />
-                              <span>
-                                Waiting for your WhatsApp message (
-                                {otpSession?.fallbackCode})...
-                              </span>
-                            </p>
-                          )}
-                        </>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPollingActive(false);
-                          setError(null);
-                          setOtp("");
-                          setOtpShakeKey(0);
-                          setStep("login");
-                        }}
-                        className="text-xs text-ink-muted hover:text-ink underline underline-offset-2 cursor-pointer"
-                      >
-                        Change phone number
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            </div>
-          </main>
-
-          {/* SweetAlert-style Modal when Phone is already linked to a Name */}
-          {linkedNameAlert && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-              <div className="w-full max-w-sm bg-surface border border-line rounded-2xl p-6 text-center shadow-lg space-y-4">
-                <div className="w-12 h-12 rounded-full bg-emerald-brand/10 text-emerald-brand flex items-center justify-center mx-auto">
-                  <Lock className="w-6 h-6" />
-                </div>
+      <main className="lg:col-span-7 flex items-center justify-center px-4 py-8 sm:px-8 bg-[#F1F5F2]">
+        <div className="w-full max-w-md space-y-4">
+          <InstallAppBanner />
+          <div className="bg-surface border border-[#CFE0D7] border-t-4 border-t-emerald-brand rounded-2xl p-6 sm:p-8 shadow-md shadow-emerald-brand/5">
+            {step === "login" ? (
+              <form onSubmit={handleSendOtp} className="space-y-5">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-ink">
-                    Name Already Linked
-                  </h3>
-                  <p className="mt-2 text-sm text-ink-muted leading-relaxed">
-                    ഈ നമ്പറുമായി ആദ്യമേ ലിങ്ക് ചെയ്തിട്ടുള്ള പേര്{" "}
-                    <strong className="text-ink">{linkedNameAlert}</strong> എന്നാണ്.
-                    ഇത് മാറ്റാൻ സാധിക്കില്ല.
+                  <h2 className="font-display text-xl font-bold text-ink">
+                    Sign in with WhatsApp
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    We will send a one-time code to your WhatsApp number.
                   </p>
                 </div>
+
+                {error && (
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                    {error}
+                  </div>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="block text-sm font-medium text-ink mb-1.5"
+                  >
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="name"
+                      type="text"
+                      required
+                      readOnly={nameLocked}
+                      value={name}
+                      onChange={(e) => {
+                        if (!nameLocked) setName(e.target.value.toUpperCase());
+                      }}
+                      placeholder="Enter your name"
+                      className={`w-full pl-10 pr-9 py-2.5 rounded-xl border border-[#C8D7CF] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand ${nameLocked ? "bg-emerald-brand/5 font-medium" : "bg-[#F7FAF8]"
+                        }`}
+                    />
+                    {nameLocked && (
+                      <Lock className="w-4 h-4 text-emerald-brand absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="block text-sm font-medium text-ink mb-1.5"
+                  >
+                    WhatsApp Number
+                  </label>
+                  <div className="flex rounded-xl border border-[#C8D7CF] bg-[#F7FAF8] focus-within:ring-2 focus-within:ring-emerald-brand/30 focus-within:border-emerald-brand overflow-hidden">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 bg-[#EAF1ED] border-r border-[#C8D7CF] font-mono text-sm font-semibold text-ink">
+                      <Phone className="w-3.5 h-3.5 text-emerald-brand" />
+                      +91
+                    </span>
+                    <input
+                      id="phone"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                      value={phone}
+                      onChange={(e) => handlePhoneChange(e.target.value)}
+                      placeholder="10-digit mobile number"
+                      className="w-full px-3.5 py-2.5 bg-transparent font-mono text-sm text-ink focus:outline-none"
+                    />
+                  </div>
+                </div>
+
                 <button
-                  type="button"
-                  onClick={() => setLinkedNameAlert(null)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-brand hover:bg-emerald-hover text-white text-sm font-semibold cursor-pointer"
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  OK
+                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>Send verification code</span>
                 </button>
-              </div>
-            </div>
-          )}
+                <div className="pt-2 border-t border-line flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={onSwitchToAdmin}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-emerald-brand transition-colors cursor-pointer"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>Admin Panel Login</span>
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submitUserOtp(otp);
+                }}
+                className="space-y-5"
+              >
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-brand mb-2">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Code sent to +91 {phone} on WhatsApp</span>
+                  </div>
+                  <h2 className="font-display text-xl font-bold text-ink">
+                    Enter verification code
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Verifies automatically as soon as you type all 6 digits.
+                  </p>
+                </div>
+
+                {error && (
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                    {error}
+                  </div>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="otp"
+                    className="block text-sm font-medium text-ink mb-1.5"
+                  >
+                    Verification Code
+                  </label>
+                  <OtpBoxes
+                    value={otp}
+                    onChange={(val) => {
+                      if (error) setError(null);
+                      setOtp(val);
+                    }}
+                    onComplete={submitUserOtp}
+                    disabled={loading}
+                    shakeKey={otpShakeKey}
+                    hasError={Boolean(error)}
+                  />
+                </div>
+
+                {loading && (
+                  <div className="flex items-center justify-center gap-2 text-xs text-emerald-brand font-medium">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Verifying...</span>
+                  </div>
+                )}
+
+                <div className="pt-3 border-t border-line flex flex-col items-center gap-2 text-center">
+                  {fallbackSecondsLeft > 0 ? (
+                    <p className="text-xs text-ink-muted">
+                      Didn&apos;t receive the code? Direct WhatsApp option in{" "}
+                      <span className="font-mono font-semibold text-ink">
+                        {fallbackSecondsLeft}s
+                      </span>
+                    </p>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleFallbackWhatsApp}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/5 text-xs font-medium text-emerald-brand transition-colors cursor-pointer"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>Verify directly via WhatsApp</span>
+                      </button>
+                      {pollingActive && (
+                        <p className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                          <Loader2 className="w-3 h-3 animate-spin text-emerald-brand" />
+                          <span>
+                            Waiting for your WhatsApp message (
+                            {otpSession?.fallbackCode})...
+                          </span>
+                        </p>
+                      )}
+                    </>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPollingActive(false);
+                      setError(null);
+                      setOtp("");
+                      setOtpShakeKey(0);
+                      setStep("login");
+                    }}
+                    className="text-xs text-ink-muted hover:text-ink underline underline-offset-2 cursor-pointer"
+                  >
+                    Change phone number
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
-        );
-  }
+      </main>
 
-        export default function App() {
-    const [portal, setPortal] = useState<"user" | "admin">(() =>
+      {/* SweetAlert-style Modal when Phone is already linked to a Name */}
+      {linkedNameAlert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-sm bg-surface border border-line rounded-2xl p-6 text-center shadow-lg space-y-4">
+            <div className="w-12 h-12 rounded-full bg-emerald-brand/10 text-emerald-brand flex items-center justify-center mx-auto">
+              <Lock className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-bold text-ink">
+                Name Already Linked
+              </h3>
+              <p className="mt-2 text-sm text-ink-muted leading-relaxed">
+                ഈ നമ്പറുമായി ആദ്യമേ ലിങ്ക് ചെയ്തിട്ടുള്ള പേര്{" "}
+                <strong className="text-ink">{linkedNameAlert}</strong> എന്നാണ്.
+                ഇത് മാറ്റാൻ സാധിക്കില്ല.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLinkedNameAlert(null)}
+              className="w-full py-2.5 px-4 rounded-xl bg-emerald-brand hover:bg-emerald-hover text-white text-sm font-semibold cursor-pointer"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  const [portal, setPortal] = useState<"user" | "admin">(() =>
+    window.location.pathname.startsWith("/admin") ? "admin" : "user"
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPortal(
         window.location.pathname.startsWith("/admin") ? "admin" : "user"
-        );
+      );
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
-    useEffect(() => {
-      const onPopState = () => {
-          setPortal(
-            window.location.pathname.startsWith("/admin") ? "admin" : "user"
-          );
-      };
-        window.addEventListener("popstate", onPopState);
-      return () => window.removeEventListener("popstate", onPopState);
-    }, []);
-
-        if (portal === "admin") {
-      return (
-        <AdminPanel
-          onSwitchToUser={() => {
-            if (window.location.pathname.startsWith("/admin")) {
-              window.history.pushState({}, "", "/");
-            }
-            setPortal("user");
-          }}
-        />
-        );
-    }
-
-        return (
-        <UserApp
-          onSwitchToAdmin={() => {
-            if (!window.location.pathname.startsWith("/admin")) {
-              window.history.pushState({}, "", "/admin");
-            }
-            setPortal("admin");
-          }}
-        />
-        );
+  if (portal === "admin") {
+    return (
+      <AdminPanel
+        onSwitchToUser={() => {
+          if (window.location.pathname.startsWith("/admin")) {
+            window.history.pushState({}, "", "/");
+          }
+          setPortal("user");
+        }}
+      />
+    );
   }
+
+  return (
+    <UserApp
+      onSwitchToAdmin={() => {
+        if (!window.location.pathname.startsWith("/admin")) {
+          window.history.pushState({}, "", "/admin");
+        }
+        setPortal("admin");
+      }}
+    />
+  );
+}
