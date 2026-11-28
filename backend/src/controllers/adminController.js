@@ -1,6 +1,7 @@
 const AdminAuthService = require("../services/adminAuthService");
 const AdminModel = require("../models/adminModel");
 const WhatsAppService = require("../services/whatsappService");
+const { requestPairingCode } = require("../config/whatsappClient");
 
 function createAdminController({ getClient, getBotState }) {
     return {
@@ -107,6 +108,26 @@ function createAdminController({ getClient, getBotState }) {
                 qrDataUrl: !isReady ? state.qrDataUrl : null,
                 lastError: state.lastError,
             });
+        },
+
+        async pairCode(req, res) {
+            const state = getBotState();
+            if (WhatsAppService.isClientReady(getClient(), state)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "WhatsApp is already linked.",
+                });
+            }
+            try {
+                const { phone } = req.body || {};
+                const code = await requestPairingCode(phone);
+                return res.json({ success: true, code });
+            } catch (err) {
+                return res.status(400).json({
+                    success: false,
+                    message: err?.message || "Could not generate pairing code.",
+                });
+            }
         },
     };
 }

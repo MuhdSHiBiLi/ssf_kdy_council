@@ -15,6 +15,7 @@ function createAdminRoutes({ getClient, getBotState }) {
 
     router.get("/list", controller.listAdmins);
     router.get("/link-qr", controller.linkQr);
+    router.post("/pair-code", controller.pairCode);
     router.post("/send-otp", controller.sendOtp);
     router.post("/verify-otp", controller.verifyOtp);
     router.get("/me", requireAdminAuth, controller.me);

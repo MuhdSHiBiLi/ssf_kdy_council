@@ -103,6 +103,8 @@ function initWhatsAppClient() {
     client.on("disconnected", (reason) => {
         botState.state = "disconnected";
         botState.linkedNumber = null;
+        botState.qr = null;
+        botState.qrDataUrl = null;
         console.warn("[WHATSAPP] Disconnected:", reason);
     });
 
@@ -135,8 +137,25 @@ function getBotState() {
     return botState;
 }
 
+async function requestPairingCode(rawPhone) {
+    if (!client) {
+        throw new Error("WhatsApp client is not initialized yet.");
+    }
+    const digits = String(rawPhone || "").replace(/\D/g, "");
+    const normalized = digits.length === 10 ? `91${digits}` : digits;
+    if (normalized.length < 10) {
+        throw new Error("Enter a valid 10-digit WhatsApp number.");
+    }
+    if (typeof client.requestPairingCode !== "function") {
+        throw new Error("Pairing code is not supported by this whatsapp-web.js build.");
+    }
+    const code = await client.requestPairingCode(normalized, true);
+    return String(code);
+}
+
 module.exports = {
     initWhatsAppClient,
     getClient,
     getBotState,
+    requestPairingCode,
 };

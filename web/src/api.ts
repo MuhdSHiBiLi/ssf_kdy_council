@@ -210,6 +210,16 @@ export function fetchAdminLinkQr() {
   }>("/api/council/admin/link-qr");
 }
 
+export function requestAdminPairCode(phone: string) {
+  return request<{ success: true; code: string }>(
+    "/api/council/admin/pair-code",
+    {
+      method: "POST",
+      body: JSON.stringify({ phone }),
+    }
+  );
+}
+
 export function sendAdminOtp(adminId: string) {
   return request<{
     success: true;
