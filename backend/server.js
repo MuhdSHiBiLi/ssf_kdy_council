@@ -8,6 +8,7 @@ const {
     getBotState,
 } = require("./src/config/whatsappClient");
 const WhatsAppService = require("./src/services/whatsappService");
+const PushNotificationService = require("./src/services/pushNotificationService");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -54,6 +55,7 @@ if (fs.existsSync(WEB_DIST_DIR)) {
 
 initWhatsAppClient();
 WhatsAppService.preloadAnnouncement().catch(() => { });
+PushNotificationService.init();
 
 app.listen(PORT, () => {
     console.log(

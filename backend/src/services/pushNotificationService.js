@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
-const admin = require("firebase-admin");
+const { initializeApp, getApps, cert } = require("firebase-admin/app");
+const { getMessaging } = require("firebase-admin/messaging");
 const PushTokenModel = require("../models/pushTokenModel");
 
 const SERVICE_ACCOUNT_PATH = path.join(
@@ -19,7 +20,7 @@ function ensureFirebaseInit() {
     initAttempted = true;
 
     try {
-        if (admin.apps && admin.apps.length > 0) {
+        if (getApps().length > 0) {
             firebaseReady = true;
             return true;
         }
@@ -40,8 +41,8 @@ function ensureFirebaseInit() {
             return false;
         }
 
-        admin.initializeApp({
-            credential: admin.credential.cert(serviceAccount),
+        initializeApp({
+            credential: cert(serviceAccount),
         });
         firebaseReady = true;
         console.log("[FCM] Firebase Admin initialized for Android push notifications.");
@@ -63,6 +64,10 @@ function formatIstTime(iso) {
 }
 
 class PushNotificationService {
+    static init() {
+        return ensureFirebaseInit();
+    }
+
     static async sendToPhone(phone, { title, body, data = {} }) {
         if (!ensureFirebaseInit()) return;
         const tokens = PushTokenModel.listTokensByPhone(phone);
@@ -70,7 +75,7 @@ class PushNotificationService {
 
         for (const token of tokens) {
             try {
-                await admin.messaging().send({
+                await getMessaging().send({
                     token,
                     notification: {
                         title,
