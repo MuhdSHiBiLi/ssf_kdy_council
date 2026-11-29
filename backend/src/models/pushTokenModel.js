@@ -30,6 +30,12 @@ class PushTokenModel {
         const db = getDatabase();
         db.prepare("DELETE FROM push_tokens WHERE token = ?").run(String(token));
     }
+
+    static removeByPhone(phone) {
+        if (!phone) return;
+        const db = getDatabase();
+        db.prepare("DELETE FROM push_tokens WHERE phone = ?").run(String(phone));
+    }
 }
 
 module.exports = PushTokenModel;

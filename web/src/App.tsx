@@ -11,6 +11,7 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Menu,
   MessageCircle,
   Pencil,
   Phone,
@@ -78,6 +79,7 @@ import {
   setStoredAdminToken,
   setStoredToken,
   unmarkAttendanceByCode,
+  unregisterPushToken,
   updateAdminEventSettings,
   uploadAdminBanner,
   verifyAdminOtp,
@@ -91,7 +93,12 @@ import RegistrationForm from "./components/RegistrationForm";
 import BulkCommunicationModal from "./components/BulkCommunicationModal";
 import BulkCallingModal from "./components/BulkCallingModal";
 import InstallAppBanner from "./components/InstallAppBanner";
-import { initNativePushNotifications } from "./pushNotifications";
+import { saveFileLocally } from "./downloadHelper";
+import {
+  clearPushSession,
+  getCurrentPushToken,
+  initNativePushNotifications,
+} from "./pushNotifications";
 
 const OFFLINE_CACHE_KEY = "ssf_kondotty_offline_state";
 
@@ -281,6 +288,7 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
     skipIfAttended?: boolean;
   } | null>(null);
   const [bulkCallOpen, setBulkCallOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [adminBanner, setAdminBanner] = useState<CouncilBanner | null>(null);
   const [bannerBusy, setBannerBusy] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
@@ -925,14 +933,14 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
 
     return (
       <div className="min-h-screen bg-canvas flex">
-        {/* Left Sidebar: Icon rail on mobile (w-14), full sidebar on md+ (w-60) */}
-        <aside className="w-14 md:w-60 shrink-0 bg-surface border-r border-line flex flex-col justify-between py-4 px-2 md:px-3 sticky top-0 h-screen">
+        {/* Desktop Sidebar */}
+        <aside className="hidden md:flex w-60 shrink-0 bg-surface border-r border-line flex-col justify-between py-4 px-3 sticky top-0 h-screen">
           <div className="space-y-6">
-            <div className="flex items-center gap-2.5 px-1 md:px-2">
+            <div className="flex items-center gap-2.5 px-2">
               <div className="w-9 h-9 rounded-xl bg-emerald-brand text-white flex items-center justify-center font-ssf font-black text-xs shrink-0">
                 SSF
               </div>
-              <div className="hidden md:block min-w-0">
+              <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-ink truncate">
                   <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">SSF</span> Kondotty
                 </p>
@@ -952,18 +960,18 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                     type="button"
                     onClick={() => setAdminTab(item.id)}
                     title={item.label}
-                    className={`w-full flex items-center justify-center md:justify-between px-2 md:px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${active
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${active
                       ? "bg-emerald-brand text-white"
                       : "text-ink-muted hover:text-ink hover:bg-canvas"
                       }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <Icon className="w-4 h-4 shrink-0" />
-                      <span className="hidden md:inline">{item.label}</span>
+                      <span>{item.label}</span>
                     </span>
                     {item.count !== null && (
                       <span
-                        className={`hidden md:inline px-1.5 py-0.5 rounded-md font-mono text-[10px] ${active
+                        className={`px-1.5 py-0.5 rounded-md font-mono text-[10px] ${active
                           ? "bg-white/20 text-white"
                           : "bg-canvas text-ink-muted"
                           }`}
@@ -980,24 +988,118 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
           <button
             onClick={handleLogout}
             title="Sign out"
-            className="w-full flex items-center justify-center md:justify-start gap-2.5 px-2 md:px-3 py-2.5 rounded-xl border border-[#8B3A3A] bg-[#8B3A3A] hover:bg-[#732D2D] text-xs font-semibold text-white transition-colors cursor-pointer"
+            className="w-full flex items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-[#8B3A3A] bg-[#8B3A3A] hover:bg-[#732D2D] text-xs font-semibold text-white transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">Sign out</span>
+            <span>Sign out</span>
           </button>
         </aside>
 
+        {/* Mobile Drawer */}
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 md:hidden flex">
+            <div
+              className="fixed inset-0 bg-black/40"
+              onClick={() => setMobileNavOpen(false)}
+            />
+            <aside className="relative w-64 max-w-[80vw] bg-surface border-r border-line flex flex-col justify-between py-4 px-3 h-full z-10 shadow-xl">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between px-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-brand text-white flex items-center justify-center font-ssf font-black text-xs shrink-0">
+                      SSF
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-bold text-ink truncate">
+                        <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">SSF</span> Kondotty
+                      </p>
+                      <p className="text-[11px] text-ink-muted truncate">
+                        Council Admin
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-canvas"
+                    aria-label="Close menu"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <nav className="space-y-1">
+                  {navItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = adminTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setAdminTab(item.id);
+                          setMobileNavOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${active
+                          ? "bg-emerald-brand text-white"
+                          : "text-ink-muted hover:text-ink hover:bg-canvas"
+                          }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span>{item.label}</span>
+                        </span>
+                        {item.count !== null && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded-md font-mono text-[10px] ${active
+                              ? "bg-white/20 text-white"
+                              : "bg-canvas text-ink-muted"
+                              }`}
+                          >
+                            {item.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              <button
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  handleLogout();
+                }}
+                className="w-full flex items-center justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-[#8B3A3A] bg-[#8B3A3A] hover:bg-[#732D2D] text-xs font-semibold text-white transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+                <span>Sign out</span>
+              </button>
+            </aside>
+          </div>
+        )}
+
         {/* Main Content */}
-        <main className="flex-1 min-w-0 px-3 py-5 sm:px-6 md:px-8 md:py-8">
+        <main className="flex-1 min-w-0 px-3 py-4 sm:px-6 md:px-8 md:py-8">
           <div className="max-w-4xl mx-auto space-y-5">
-            <header className="flex items-center justify-between pb-4 border-b border-line">
-              <div>
-                <p className="font-display text-base sm:text-lg font-bold text-emerald-brand tracking-tight">
-                  <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">SSF</span> Kondotty Division · Admin Panel
-                </p>
-                <h1 className="font-display text-lg sm:text-xl font-bold text-ink mt-0.5">
-                  Welcome, {admin.name}
-                </h1>
+            <header className="flex items-center justify-between gap-3 pb-4 border-b border-line">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(true)}
+                  className="md:hidden p-2 rounded-xl border border-line bg-surface text-ink hover:bg-canvas shrink-0 cursor-pointer"
+                  aria-label="Open menu"
+                >
+                  <Menu className="w-5 h-5" />
+                </button>
+                <div className="min-w-0">
+                  <p className="font-display text-base sm:text-lg font-bold text-emerald-brand tracking-tight truncate">
+                    <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">SSF</span> Kondotty Division · Admin Panel
+                  </p>
+                  <h1 className="font-display text-lg sm:text-xl font-bold text-ink mt-0.5 truncate">
+                    Welcome, {admin.name}
+                  </h1>
+                </div>
               </div>
             </header>
 
@@ -1494,15 +1596,15 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                           type="button"
                           onClick={() => setBulkCallOpen(true)}
                           disabled={registrations.length === 0}
-                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-emerald-brand/5 text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-surface text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
                         >
-                          <PhoneCall className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
+                          <PhoneCall className="w-3.5 h-3.5 shrink-0" />
                           <span>Bulk Calling</span>
                         </button>
                         <button
                           onClick={() => handleExport("excel")}
                           disabled={exporting !== null}
-                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-brand hover:bg-emerald-hover text-white text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-surface text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
                         >
                           {exporting === "excel" ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
@@ -1526,7 +1628,7 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                       </div>
                     </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-canvas border border-line">
+                      <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-canvas border border-line">
                         {(["ALL", "DIVISION", "SECTOR", "UNFILLED"] as const).map((tab) => {
                           const count =
                             tab === "ALL"
@@ -1539,7 +1641,7 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                               key={tab}
                               type="button"
                               onClick={() => setRegFilter(tab)}
-                            className={`w-full py-2 px-3 rounded-lg text-xs font-semibold text-center transition-colors cursor-pointer ${regFilter === tab
+                            className={`w-full py-2 px-1 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-center whitespace-nowrap transition-colors cursor-pointer ${regFilter === tab
                                 ? "bg-emerald-brand text-white shadow-2xs"
                                 : "text-ink-muted hover:text-ink hover:bg-surface/60"
                                 }`}
@@ -3006,16 +3108,24 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
   const [passPreviewModal, setPassPreviewModal] =
     useState<RegistrationRecord | null>(null);
 
-  const downloadPassImage = (reg: RegistrationRecord) => {
+  const [passToast, setPassToast] = useState<string | null>(null);
+
+  const downloadPassImage = async (reg: RegistrationRecord) => {
     const src = reg.passDataUrl || reg.qrDataUrl;
     if (!src) return;
     const isJpeg = src.startsWith("data:image/jpeg");
-    const a = document.createElement("a");
-    a.href = src;
-    a.download = `${reg.regCode}-pass.${isJpeg ? "jpg" : "png"}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const fileName = `${reg.regCode}-pass.${isJpeg ? "jpg" : "png"}`;
+    try {
+      const res = await saveFileLocally(fileName, src);
+      if (res.savedNative) {
+        setPassToast(`Pass saved to ${res.location}`);
+        setTimeout(() => setPassToast(null), 3500);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not save pass image."
+      );
+    }
   };
 
   const [name, setName] = useState("");
@@ -3303,6 +3413,11 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
   };
 
   const handleLogout = useCallback(() => {
+    const activeToken = getStoredToken();
+    if (activeToken) {
+      unregisterPushToken(activeToken, getCurrentPushToken()).catch(() => {});
+    }
+    clearPushSession();
     clearStoredToken();
     clearOfflineCache();
     setToken(null);
@@ -3959,6 +4074,12 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
               OK
             </button>
           </div>
+        </div>
+      )}
+
+      {passToast && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-emerald-brand text-white text-xs font-semibold shadow-lg whitespace-nowrap">
+          {passToast}
         </div>
       )}
     </div>

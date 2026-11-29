@@ -73,6 +73,19 @@ function createAuthController({ getClient, getBotState }) {
             return res.json({ success: true, saved });
         },
 
+        removePushToken(req, res) {
+            const { token } = req.body || {};
+            if (token && typeof token === "string" && token.trim()) {
+                PushTokenModel.removeToken(token.trim());
+            } else {
+                PushTokenModel.removeByPhone(req.councilUser.phone);
+            }
+            console.log(
+                `[FCM] Removed push token for ${req.councilUser.phone} on logout`
+            );
+            return res.json({ success: true });
+        },
+
         logout(_req, res) {
             return res.json({ success: true, message: "Logged out." });
         },

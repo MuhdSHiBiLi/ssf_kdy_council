@@ -4,7 +4,17 @@ import { registerPushToken } from "./api";
 
 let listenersBound = false;
 let latestAuthToken: string | null = null;
+let latestPushToken: string | null = null;
 let latestOnAttendancePush: (() => void) | null = null;
+
+export function getCurrentPushToken() {
+  return latestPushToken;
+}
+
+export function clearPushSession() {
+  latestAuthToken = null;
+  latestOnAttendancePush = null;
+}
 
 export async function initNativePushNotifications(
   authToken: string,
@@ -32,6 +42,9 @@ export async function initNativePushNotifications(
     listenersBound = true;
 
     PushNotifications.addListener("registration", (token) => {
+      if (token?.value) {
+        latestPushToken = token.value;
+      }
       if (latestAuthToken && token?.value) {
         registerPushToken(
           latestAuthToken,

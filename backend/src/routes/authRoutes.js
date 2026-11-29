@@ -12,6 +12,7 @@ function createAuthRoutes({ getClient, getBotState }) {
     router.get("/poll", controller.poll);
     router.get("/me", requireCouncilAuth, controller.me);
     router.post("/push-token", requireCouncilAuth, controller.savePushToken);
+    router.delete("/push-token", requireCouncilAuth, controller.removePushToken);
     router.post("/logout", controller.logout);
 
     return router;

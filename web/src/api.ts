@@ -1,3 +1,5 @@
+import { saveFileLocally } from "./downloadHelper";
+
 const API_BASE = import.meta.env.VITE_API_BASE || "";
 const TOKEN_KEY = "ssf_kondotty_council_token";
 const ADMIN_TOKEN_KEY = "ssf_kondotty_council_admin_token";
@@ -135,6 +137,17 @@ export function registerPushToken(
     method: "POST",
     headers: { Authorization: `Bearer ${authToken}` },
     body: JSON.stringify({ token: fcmToken, platform }),
+  });
+}
+
+export function unregisterPushToken(
+  authToken: string,
+  fcmToken?: string | null
+) {
+  return request<{ success: true }>("/api/council/auth/push-token", {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${authToken}` },
+    body: JSON.stringify({ token: fcmToken || "" }),
   });
 }
 
@@ -410,17 +423,11 @@ export async function downloadAdminExport(
   });
   if (!res.ok) throw new Error(`Failed to download ${format.toUpperCase()}`);
   const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download =
+  const fileName =
     format === "excel"
       ? "ssf-kondotty-registrations.xlsx"
       : "ssf-kondotty-registrations.pdf";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  return saveFileLocally(fileName, blob);
 }
 
 export interface CouncilBanner {
@@ -582,14 +589,7 @@ export async function downloadAttendanceExport(
   );
   if (!res.ok) throw new Error(`Failed to export ${status} list.`);
   const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `ssf-kondotty-attendance-${status}.${format}`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  return saveFileLocally(`ssf-kondotty-attendance-${status}.${format}`, blob);
 }
 
 export function fetchCommunicationOverview(token: string) {
