@@ -349,7 +349,7 @@ class WhatsAppService {
         const media = new MessageMedia(
             "image/jpeg",
             passBuffer.toString("base64"),
-                `${regCode}-pass.jpg`
+            `${regCode}-pass.jpg`
         );
         const caption =
             `പ്രിയപ്പെട്ട *${name}*,\n\n` +
@@ -535,64 +535,78 @@ class WhatsAppService {
                         const activeCall = await client.call(chatId, {
                             waitForAnswer: false,
                         });
-                        if (!activeCall) {
-                            console.error(
-                                "[CALL NOTIFICATION] Failed to create call instance."
-                            );
-                            return;
-                        }
-
-                        const wasConnected = await waitForCallConnection(
-                            client,
-                            activeCall.id,
-                            35000
-                        );
-                        const duration = Date.now() - startTime;
-
-                        if (wasConnected) {
-                            await new Promise((r) => setTimeout(r, 1500));
-                            try {
-                                await activeCall.playAudio(ttsNameMedia);
-                                await activeCall.playAudio(ttsStaticMedia);
-                                await new Promise((r) => setTimeout(r, 400));
-                            } catch (audioErr) {
+                            if (!activeCall || !activeCall.id) {
+                                const diag = await client.pupPage
+                                    ?.evaluate(async () => {
+                                        const col = window.require("WAWebCallCollection");
+                                        const devs = navigator.mediaDevices?.enumerateDevices
+                                            ? (await navigator.mediaDevices.enumerateDevices()).length
+                                            : -1;
+                                        return {
+                                            lastCallId: col?.lastActiveCall?.id || null,
+                                            webCallState: col?.lastActiveCall?.webCallState || null,
+                                            mediaDevices: devs,
+                                        };
+                                    })
+                                    .catch(() => null);
                                 console.error(
-                                    "[CALL NOTIFICATION AUDIO ERROR]",
-                                    audioErr
-                                );
-                            }
-                            try {
-                                await activeCall.end();
-                            } catch { }
-                            return;
-                        }
-
-                        try {
-                            await activeCall.end();
-                        } catch { }
-
-                        if (isFirstAttempt) {
-                            if (duration < 30000) {
-                                console.log(
-                                    `[CALL NOTIFICATION] Call to ${phone} was rejected/declined. Will not retry.`
+                                "[CALL NOTIFICATION] Call did not start (activeCall.id missing).",
+                                    diag
                                 );
                                 return;
                             }
-                            console.log(
-                                `[CALL NOTIFICATION] Call to ${phone} was missed. Scheduling retry in 5 minutes...`
-                            );
-                            setTimeout(() => attemptCall(false), 5 * 60 * 1000);
-                        }
-                    } catch (callErr) {
-                        console.error("[CALL NOTIFICATION ERROR]", callErr);
-                    }
-                };
 
-                await attemptCall(true);
-            } catch (err) {
-                console.error("[CALL NOTIFICATION PREP ERROR]", err);
-            }
-        }, delayMs);
+                            const wasConnected = await waitForCallConnection(
+                                client,
+                                activeCall.id,
+                                35000
+                            );
+                            const duration = Date.now() - startTime;
+
+                            if (wasConnected) {
+                                await new Promise((r) => setTimeout(r, 1500));
+                                try {
+                                    await activeCall.playAudio(ttsNameMedia);
+                                    await activeCall.playAudio(ttsStaticMedia);
+                                    await new Promise((r) => setTimeout(r, 400));
+                                } catch (audioErr) {
+                                    console.error(
+                                        "[CALL NOTIFICATION AUDIO ERROR]",
+                                        audioErr
+                                    );
+                                }
+                                try {
+                                    await activeCall.end();
+                                } catch { }
+                                return;
+                            }
+
+                            try {
+                                await activeCall.end();
+                            } catch { }
+
+                            if (isFirstAttempt) {
+                                if (duration < 30000) {
+                                    console.log(
+                                        `[CALL NOTIFICATION] Call to ${phone} was rejected/declined. Will not retry.`
+                                    );
+                                    return;
+                                }
+                                console.log(
+                                    `[CALL NOTIFICATION] Call to ${phone} was missed. Scheduling retry in 5 minutes...`
+                                );
+                                setTimeout(() => attemptCall(false), 5 * 60 * 1000);
+                            }
+                        } catch (callErr) {
+                            console.error("[CALL NOTIFICATION ERROR]", callErr);
+                        }
+                    };
+
+                    await attemptCall(true);
+                } catch (err) {
+                    console.error("[CALL NOTIFICATION PREP ERROR]", err);
+                }
+            }, delayMs);
     }
 }
 
