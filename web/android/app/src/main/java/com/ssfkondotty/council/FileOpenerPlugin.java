@@ -23,21 +23,7 @@ public class FileOpenerPlugin extends Plugin {
         String mimeType = call.getString("mimeType", "*/*");
         String folderPath = call.getString("folderPath", "Documents/SSF-Kondotty");
 
-        try {
-            Uri docUri = DocumentsContract.buildDocumentUri(
-                    "com.android.externalstorage.documents",
-                    "primary:" + folderPath
-            );
-            Intent folderIntent = new Intent(Intent.ACTION_VIEW);
-            folderIntent.setDataAndType(docUri, "vnd.android.document/directory");
-            folderIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            getActivity().startActivity(folderIntent);
-            call.resolve(new JSObject().put("opened", "folder"));
-            return;
-        } catch (Exception ignored) {
-            // Fall through to opening the file directly
-        }
-
+        // Open the downloaded file directly in the same task stack so Back returns to the app
         try {
             if (fileUriStr != null && !fileUriStr.isEmpty()) {
                 Uri parsed = Uri.parse(fileUriStr);
@@ -59,11 +45,22 @@ public class FileOpenerPlugin extends Plugin {
                     }
                 }
             }
-        } catch (Exception e) {
-            call.reject("Could not open file or folder: " + e.getMessage());
-            return;
+        } catch (Exception ignored) {
+            // Fall through to folder view if no viewer exists for this mime type
         }
 
-        call.reject("No compatible file manager or viewer found.");
+        try {
+            Uri docUri = DocumentsContract.buildDocumentUri(
+                    "com.android.externalstorage.documents",
+                    "primary:" + folderPath
+            );
+            Intent folderIntent = new Intent(Intent.ACTION_VIEW);
+            folderIntent.setDataAndType(docUri, "vnd.android.document/directory");
+            folderIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(folderIntent);
+            call.resolve(new JSObject().put("opened", "folder"));
+        } catch (Exception e) {
+            call.reject("Could not open file or folder: " + e.getMessage());
+        }
     }
 }
