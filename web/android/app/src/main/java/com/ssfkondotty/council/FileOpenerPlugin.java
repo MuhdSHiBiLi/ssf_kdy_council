@@ -18,12 +18,10 @@ import java.io.File;
 public class FileOpenerPlugin extends Plugin {
 
     @PluginMethod
-    public void openSavedLocation(PluginCall call) {
+    public void openFile(PluginCall call) {
         String fileUriStr = call.getString("fileUri", "");
         String mimeType = call.getString("mimeType", "*/*");
-        String folderPath = call.getString("folderPath", "Documents/SSF-Kondotty");
 
-        // Open the downloaded file directly in the same task stack so Back returns to the app
         try {
             if (fileUriStr != null && !fileUriStr.isEmpty()) {
                 Uri parsed = Uri.parse(fileUriStr);
@@ -45,9 +43,15 @@ public class FileOpenerPlugin extends Plugin {
                     }
                 }
             }
-        } catch (Exception ignored) {
-            // Fall through to folder view if no viewer exists for this mime type
+            call.reject("Saved file not found.");
+        } catch (Exception e) {
+            call.reject("Could not open file: " + e.getMessage());
         }
+    }
+
+    @PluginMethod
+    public void openFolder(PluginCall call) {
+        String folderPath = call.getString("folderPath", "Documents/SSF-Kondotty");
 
         try {
             Uri docUri = DocumentsContract.buildDocumentUri(
@@ -60,7 +64,7 @@ public class FileOpenerPlugin extends Plugin {
             getActivity().startActivity(folderIntent);
             call.resolve(new JSObject().put("opened", "folder"));
         } catch (Exception e) {
-            call.reject("Could not open file or folder: " + e.getMessage());
+            call.reject("Could not open folder: " + e.getMessage());
         }
     }
 }

@@ -11,12 +11,14 @@ export interface SavedFileResult {
 }
 
 interface FileOpenerPlugin {
-  openSavedLocation(options: {
-    fileUri?: string;
-    mimeType?: string;
-    folderPath?: string;
-  }): Promise<{ opened: string }>;
-}
+    openFile(options: {
+      fileUri?: string;
+      mimeType?: string;
+    }): Promise<{ opened: string }>;
+    openFolder(options: {
+      folderPath?: string;
+    }): Promise<{ opened: string }>;
+  }
 
 const FileOpener = registerPlugin<FileOpenerPlugin>("FileOpener");
 
@@ -51,21 +53,21 @@ export async function saveFileLocally(
 ): Promise < SavedFileResult > {
     const mimeType = getMimeType(fileName);
 
-    if(Capacitor.isNativePlatform()) {
-    let base64Data: string;
-    if (typeof source === "string") {
-      if (source.startsWith("data:")) {
-        base64Data = source.includes(",") ? source.split(",")[1] : source;
+    if (Capacitor.isNativePlatform()) {
+      let base64Data: string;
+      if (typeof source === "string") {
+        if (source.startsWith("data:")) {
+          base64Data = source.includes(",") ? source.split(",")[1] : source;
+        } else {
+          const res = await fetch(source);
+          const blob = await res.blob();
+          base64Data = await blobToBase64(blob);
+        }
       } else {
-        const res = await fetch(source);
-        const blob = await res.blob();
-        base64Data = await blobToBase64(blob);
+        base64Data = await blobToBase64(source);
       }
-    } else {
-      base64Data = await blobToBase64(source);
-    }
 
-    const relativePath = `SSF-Kondotty/${fileName}`;
+      const relativePath = `SSF-Kondotty/${fileName}`;
       const writeRes = await Filesystem.writeFile({
         path: relativePath,
         data: base64Data,
@@ -73,17 +75,17 @@ export async function saveFileLocally(
         recursive: true,
       });
 
-      return {
-        savedNative: true,
-        fileName,
-        location: `Documents/${relativePath}`,
-        fileUri: writeRes.uri,
-        mimeType,
-        folderPath: "Documents/SSF-Kondotty",
-      };
-    }
+    return {
+      savedNative: true,
+      fileName,
+      location: `Documents/${relativePath}`,
+      fileUri: writeRes.uri,
+      mimeType,
+      folderPath: "Documents/SSF-Kondotty",
+    };
+  }
 
-  let href = "";
+    let href = "";
     let revokeAfter = false;
     if (typeof source === "string") {
       href = source;
@@ -92,7 +94,7 @@ export async function saveFileLocally(
       revokeAfter = true;
     }
 
-    const a = document.createElement("a");
+  const a = document.createElement("a");
     a.href = href;
     a.download = fileName;
     document.body.appendChild(a);
@@ -111,37 +113,17 @@ export async function saveFileLocally(
     };
   }
 
-  export async function openSavedFileOrFolder(info: SavedFileResult) {
+  export async function openSavedFile(info: SavedFileResult) {
     if (!Capacitor.isNativePlatform()) return;
-    await FileOpener.openSavedLocation({
+    await FileOpener.openFile({
       fileUri: info.fileUri,
       mimeType: info.mimeType,
+    });
+  }
+
+  export async function openSavedFolder(info: SavedFileResult) {
+    if (!Capacitor.isNativePlatform()) return;
+    await FileOpener.openFolder({
       folderPath: info.folderPath || "Documents/SSF-Kondotty",
     });
-  }
-
-  export interface SavedFolderFile {
-    name: string;
-    uri: string;
-    size?: number;
-    mtime?: number;
-    mimeType: string;
-  }
-
-  export async function listSavedFiles(): Promise<SavedFolderFile[]> {
-    if (!Capacitor.isNativePlatform()) return [];
-    const res = await Filesystem.readdir({
-      path: "SSF-Kondotty",
-      directory: Directory.Documents,
-    });
-    return res.files
-      .filter((f) => f.type === "file")
-      .map((f) => ({
-        name: f.name,
-        uri: f.uri,
-        size: f.size,
-        mtime: f.mtime,
-        mimeType: getMimeType(f.name),
-      }))
-      .sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
   }
