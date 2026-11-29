@@ -67,6 +67,9 @@ function createAuthController({ getClient, getBotState }) {
                 token: token.trim(),
                 platform: platform || "android",
             });
+            console.log(
+                `[FCM] Saved ${platform || "android"} push token for ${req.councilUser.phone}`
+            );
             return res.json({ success: true, saved });
         },
 

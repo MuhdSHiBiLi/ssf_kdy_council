@@ -20,29 +20,29 @@ function ensureFirebaseInit() {
     initAttempted = true;
 
     try {
-        if (getApps().length > 0) {
-            firebaseReady = true;
-            return true;
-        }
+            if (getApps().length > 0) {
+                firebaseReady = true;
+                return true;
+            }
 
-        let serviceAccount = null;
-        if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-            serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
-        } else if (fs.existsSync(SERVICE_ACCOUNT_PATH)) {
-            serviceAccount = JSON.parse(
-                fs.readFileSync(SERVICE_ACCOUNT_PATH, "utf8")
-            );
-        }
+            let serviceAccount = null;
+            if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+                serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+            } else if (fs.existsSync(SERVICE_ACCOUNT_PATH)) {
+                serviceAccount = JSON.parse(
+                    fs.readFileSync(SERVICE_ACCOUNT_PATH, "utf8")
+                );
+            }
 
-        if (!serviceAccount) {
-            console.log(
-                "[FCM] firebase-service-account.json not found — native push disabled until configured."
-            );
-            return false;
-        }
+            if (!serviceAccount) {
+                console.log(
+                    "[FCM] firebase-service-account.json not found — native push disabled until configured."
+                );
+                return false;
+            }
 
-        initializeApp({
-            credential: cert(serviceAccount),
+                initializeApp({
+                    credential: cert(serviceAccount),
         });
         firebaseReady = true;
         console.log("[FCM] Firebase Admin initialized for Android push notifications.");
@@ -71,41 +71,49 @@ class PushNotificationService {
     static async sendToPhone(phone, { title, body, data = {} }) {
         if (!ensureFirebaseInit()) return;
         const tokens = PushTokenModel.listTokensByPhone(phone);
-        if (tokens.length === 0) return;
+        if (tokens.length === 0) {
+            console.log(`[FCM] No push tokens registered for ${phone}`);
+            return;
+        }
 
+        let sentCount = 0;
         for (const token of tokens) {
             try {
-                await getMessaging().send({
-                    token,
-                    notification: {
-                        title,
-                        body,
-                    },
-                    data: Object.fromEntries(
-                        Object.entries(data).map(([k, v]) => [k, String(v ?? "")])
-                    ),
-                    android: {
-                        priority: "high",
+                    await getMessaging().send({
+                        token,
                         notification: {
-                            channelId: "attendance_alerts",
-                            sound: "default",
+                            title,
+                            body,
                         },
-                    },
-                });
-            } catch (err) {
-                const code = err?.code || "";
-                if (
-                    code === "messaging/registration-token-not-registered" ||
-                    code === "messaging/invalid-registration-token"
-                ) {
-                    PushTokenModel.removeToken(token);
-                } else {
-                    console.warn(
-                        `[FCM] Push failed for ${phone}:`,
-                        err?.message || err
-                    );
+                        data: Object.fromEntries(
+                            Object.entries(data).map(([k, v]) => [k, String(v ?? "")])
+                        ),
+                        android: {
+                            priority: "high",
+                            notification: {
+                                channelId: "attendance_alerts",
+                                sound: "default",
+                            },
+                        },
+                    });
+                    sentCount += 1;
+                } catch (err) {
+                    const code = err?.code || "";
+                    if (
+                        code === "messaging/registration-token-not-registered" ||
+                        code === "messaging/invalid-registration-token"
+                    ) {
+                        PushTokenModel.removeToken(token);
+                    } else {
+                        console.warn(
+                            `[FCM] Push failed for ${phone}:`,
+                            err?.message || err
+                        );
+                    }
                 }
             }
+        if (sentCount > 0) {
+            console.log(`[FCM] Sent "${title}" to ${phone} (${sentCount} device(s))`);
         }
     }
 
@@ -114,9 +122,8 @@ class PushNotificationService {
         const by = adminName || reg.attendedByName || "Admin";
         return this.sendToPhone(reg.phone, {
             title: "Attendance Marked — Present",
-            body: `Thank you ${reg.name}! Your attendance was marked by ${by}${
-                timeStr ? ` at ${timeStr}` : ""
-            }.`,
+            body: `Thank you ${reg.name}! Your attendance was marked by ${by}${timeStr ? ` at ${timeStr}` : ""
+                }.`,
             data: {
                 type: "ATTENDANCE_MARKED",
                 regCode: reg.regCode,
