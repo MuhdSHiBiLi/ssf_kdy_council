@@ -488,6 +488,17 @@ a {
   color: var(--ink-muted);
 }
 
+.card-link {
+  color: var(--emerald);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card-link:hover {
+  opacity: 0.85;
+}
+
 .stat-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
