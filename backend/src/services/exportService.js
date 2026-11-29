@@ -2,16 +2,16 @@ const ExcelJS = require("exceljs");
 const PDFDocument = require("pdfkit");
 const RegistrationModel = require("../models/registrationModel");
 
-    function formatIST12Hour(isoString, includeSeconds = true) {
-        const date = isoString ? new Date(isoString) : new Date();
-            const options = {
-                timeZone: "Asia/Kolkata",
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
+function formatIST12Hour(isoString, includeSeconds = true) {
+    const date = isoString ? new Date(isoString) : new Date();
+    const options = {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
     };
     if (includeSeconds) {
         options.second = "2-digit";
@@ -75,7 +75,7 @@ class ExportService {
             doc.on("error", reject);
 
             doc.fontSize(16)
-                .fillColor("#0B5D43")
+                .fillColor("#000000")
                 .text("SSF Kondotty Division — Students Council 2026", {
                     align: "left",
                 });
@@ -107,7 +107,7 @@ class ExportService {
                 doc.fontSize(9)
                     .fillColor("#52635C")
                     .text(
-                            `   ${commLabel} — ${posLabel} | Unit: ${r.unitName} | DOB: ${r.dob} | ${formatIST12Hour(r.createdAt, false)}`
+                        `   ${commLabel} — ${posLabel} | Unit: ${r.unitName} | DOB: ${r.dob} | ${formatIST12Hour(r.createdAt, false)}`
                     );
                 doc.moveDown(0.45);
             });
@@ -128,52 +128,50 @@ class ExportService {
 
         const formatRole = (r) =>
             r.committeeType === "SECTOR"
-                ? `${r.sectorName} Sector — ${r.position}${
-                      r.department ? ` (${r.department})` : ""
-                  }`
-                : `Division — ${r.position}${
-                      r.department ? ` (${r.department})` : ""
-                  }`;
+                ? `${r.sectorName} Sector — ${r.position}${r.department ? ` (${r.department})` : ""
+                }`
+                : `Division — ${r.position}${r.department ? ` (${r.department})` : ""
+                }`;
 
         if (format === "csv") {
             const esc = (v) =>
                 `"${String(v ?? "").replace(/"/g, '""')}"`;
             const headers = isPresent
                 ? [
-                      "Reg Code",
-                      "Name",
-                      "Position",
-                      "Unit",
-                      "Marked By",
-                      "Attendance Time (IST)",
-                  ]
+                    "Reg Code",
+                    "Name",
+                    "Position",
+                    "Unit",
+                    "Marked By",
+                    "Attendance Time (IST)",
+                ]
                 : [
-                      "Reg Code",
-                      "Name",
-                      "Position",
-                      "Unit",
-                      "Phone",
-                      "Status",
-                  ];
+                    "Reg Code",
+                    "Name",
+                    "Position",
+                    "Unit",
+                    "Phone",
+                    "Status",
+                ];
             const lines = [headers.map(esc).join(",")];
             for (const r of rows) {
                 const cols = isPresent
                     ? [
-                          r.regCode,
-                          r.name,
-                          formatRole(r),
-                          r.unitName,
-                          r.attendedByName || "Admin",
-                          r.attendedAt ? formatIST12Hour(r.attendedAt) : "-",
-                      ]
+                        r.regCode,
+                        r.name,
+                        formatRole(r),
+                        r.unitName,
+                        r.attendedByName || "Admin",
+                        r.attendedAt ? formatIST12Hour(r.attendedAt) : "-",
+                    ]
                     : [
-                          r.regCode,
-                          r.name,
-                          formatRole(r),
-                          r.unitName,
-                          `+${r.phone}`,
-                          "Pending",
-                      ];
+                        r.regCode,
+                        r.name,
+                        formatRole(r),
+                        r.unitName,
+                        `+${r.phone}`,
+                        "Pending",
+                    ];
                 lines.push(cols.map(esc).join(","));
             }
             return Buffer.from(lines.join("\r\n"), "utf8");
@@ -188,21 +186,21 @@ class ExportService {
 
         sheet.columns = isPresent
             ? [
-                  { header: "Reg Code", key: "regCode", width: 16 },
-                  { header: "Name", key: "name", width: 24 },
-                  { header: "Position", key: "position", width: 34 },
-                  { header: "Unit", key: "unit", width: 22 },
-                  { header: "Marked By", key: "markedBy", width: 20 },
-                  { header: "Attendance Time (IST)", key: "time", width: 26 },
-              ]
+                { header: "Reg Code", key: "regCode", width: 16 },
+                { header: "Name", key: "name", width: 24 },
+                { header: "Position", key: "position", width: 34 },
+                { header: "Unit", key: "unit", width: 22 },
+                { header: "Marked By", key: "markedBy", width: 20 },
+                { header: "Attendance Time (IST)", key: "time", width: 26 },
+            ]
             : [
-                  { header: "Reg Code", key: "regCode", width: 16 },
-                  { header: "Name", key: "name", width: 24 },
-                  { header: "Position", key: "position", width: 34 },
-                  { header: "Unit", key: "unit", width: 22 },
-                  { header: "Phone", key: "phone", width: 16 },
-                  { header: "Status", key: "status", width: 14 },
-              ];
+                { header: "Reg Code", key: "regCode", width: 16 },
+                { header: "Name", key: "name", width: 24 },
+                { header: "Position", key: "position", width: 34 },
+                { header: "Unit", key: "unit", width: 22 },
+                { header: "Phone", key: "phone", width: 16 },
+                { header: "Status", key: "status", width: 14 },
+            ];
 
         sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
         sheet.getRow(1).fill = {
@@ -215,23 +213,23 @@ class ExportService {
             sheet.addRow(
                 isPresent
                     ? {
-                          regCode: r.regCode,
-                          name: r.name,
-                          position: formatRole(r),
-                          unit: r.unitName,
-                          markedBy: r.attendedByName || "Admin",
-                          time: r.attendedAt
-                              ? formatIST12Hour(r.attendedAt)
-                              : "-",
-                      }
+                        regCode: r.regCode,
+                        name: r.name,
+                        position: formatRole(r),
+                        unit: r.unitName,
+                        markedBy: r.attendedByName || "Admin",
+                        time: r.attendedAt
+                            ? formatIST12Hour(r.attendedAt)
+                            : "-",
+                    }
                     : {
-                          regCode: r.regCode,
-                          name: r.name,
-                          position: formatRole(r),
-                          unit: r.unitName,
-                          phone: `+${r.phone}`,
-                          status: "Pending",
-                      }
+                        regCode: r.regCode,
+                        name: r.name,
+                        position: formatRole(r),
+                        unit: r.unitName,
+                        phone: `+${r.phone}`,
+                        status: "Pending",
+                    }
             );
         }
 

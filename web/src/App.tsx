@@ -3456,6 +3456,7 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
       unregisterPushToken(activeToken, getCurrentPushToken()).catch(() => { });
     }
     clearPushSession();
+    setUserDownloadModal(null);
     clearStoredToken();
     clearOfflineCache();
     setToken(null);
@@ -3850,6 +3851,11 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
             </div>
           </div>
         )}
+
+        <DownloadSuccessModal
+          info={userDownloadModal}
+          onClose={() => setUserDownloadModal(null)}
+        />
       </div>
     );
   }
