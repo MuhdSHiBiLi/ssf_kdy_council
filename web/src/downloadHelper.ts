@@ -119,3 +119,29 @@ export async function saveFileLocally(
       folderPath: info.folderPath || "Documents/SSF-Kondotty",
     });
   }
+
+  export interface SavedFolderFile {
+    name: string;
+    uri: string;
+    size?: number;
+    mtime?: number;
+    mimeType: string;
+  }
+
+  export async function listSavedFiles(): Promise<SavedFolderFile[]> {
+    if (!Capacitor.isNativePlatform()) return [];
+    const res = await Filesystem.readdir({
+      path: "SSF-Kondotty",
+      directory: Directory.Documents,
+    });
+    return res.files
+      .filter((f) => f.type === "file")
+      .map((f) => ({
+        name: f.name,
+        uri: f.uri,
+        size: f.size,
+        mtime: f.mtime,
+        mimeType: getMimeType(f.name),
+      }))
+      .sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
+  }
