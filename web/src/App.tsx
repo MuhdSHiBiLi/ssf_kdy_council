@@ -1082,7 +1082,7 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
         {/* Main Content */}
         <main className="flex-1 min-w-0 px-3 py-4 sm:px-6 md:px-8 md:py-8">
           <div className="max-w-4xl mx-auto space-y-5">
-            <header className="flex items-center justify-between gap-3 pb-4 border-b border-line">
+            <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs flex items-center justify-between gap-3 pt-2 pb-3.5 -mt-2 border-b border-line">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
