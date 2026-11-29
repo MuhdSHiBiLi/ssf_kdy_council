@@ -289,6 +289,7 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
   } | null>(null);
   const [bulkCallOpen, setBulkCallOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [adminToast, setAdminToast] = useState<string | null>(null);
   const [adminBanner, setAdminBanner] = useState<CouncilBanner | null>(null);
   const [bannerBusy, setBannerBusy] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
@@ -512,12 +513,20 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
     }
   };
 
+  const showAdminToast = (message: string) => {
+    setAdminToast(message);
+    setTimeout(() => setAdminToast(null), 3500);
+  };
+
   const handleExport = async (format: "excel" | "pdf") => {
     const token = getStoredAdminToken();
     if (!token) return;
     setExporting(format);
     try {
-      await downloadAdminExport(token, format);
+      const res = await downloadAdminExport(token, format);
+      if (res.savedNative) {
+        showAdminToast(`Saved to ${res.location}`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed.");
     } finally {
@@ -1082,551 +1091,565 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
         {/* Main Content */}
         <main className="flex-1 min-w-0 px-3 py-4 sm:px-6 md:px-8 md:py-8">
           <div className="max-w-4xl mx-auto space-y-5">
-            <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs flex items-center justify-between gap-3 pt-2 pb-3.5 -mt-2 border-b border-line">
-              <div className="flex items-center gap-3 min-w-0">
-                <button
-                  type="button"
-                  onClick={() => setMobileNavOpen(true)}
-                  className="md:hidden p-2 rounded-xl border border-line bg-surface text-ink hover:bg-canvas shrink-0 cursor-pointer"
-                  aria-label="Open menu"
-                >
-                  <Menu className="w-5 h-5" />
-                </button>
-                <div className="min-w-0">
-                  <p className="font-display text-base sm:text-lg font-bold text-emerald-brand tracking-tight truncate">
-                    <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">SSF</span> Kondotty Division · Admin Panel
-                  </p>
-                  <h1 className="font-display text-lg sm:text-xl font-bold text-ink mt-0.5 truncate">
-                    Welcome, {admin.name}
-                  </h1>
-                </div>
-              </div>
-            </header>
-
-            <div className="space-y-5">
-
-              {adminTab === "BANNER" && (
-                <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
-                  <div>
-                    <h2 className="font-display text-base font-bold text-ink">
-                      Program Banner Image
-                    </h2>
-                    <p className="text-xs text-ink-muted mt-0.5">
-                      Upload 1 image (max 5 MB). It will be displayed below the
-                      registration details on the user dashboard. To upload a
-                      new image, delete the current one first.
+              <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs flex items-center justify-between gap-3 pt-2 pb-3.5 -mt-2 border-b border-line">
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(true)}
+                    className="md:hidden p-2 rounded-xl border border-line bg-surface text-ink hover:bg-canvas shrink-0 cursor-pointer"
+                    aria-label="Open menu"
+                  >
+                    <Menu className="w-5 h-5" />
+                  </button>
+                  <div className="min-w-0">
+                    <p className="font-display text-base sm:text-lg font-bold text-emerald-brand tracking-tight truncate">
+                      <span className="font-ssf font-black text-[1.12em] leading-none tracking-normal">SSF</span> Kondotty Division · Admin Panel
                     </p>
+                    <h1 className="font-display text-lg sm:text-xl font-bold text-ink mt-0.5 truncate">
+                      Welcome, {admin.name}
+                    </h1>
                   </div>
+                </div>
+              </header>
 
-                  {bannerError && (
-                    <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                      {bannerError}
+              <div className="space-y-5">
+
+                {adminTab === "BANNER" && (
+                  <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
+                    <div>
+                      <h2 className="font-display text-base font-bold text-ink">
+                        Program Banner Image
+                      </h2>
+                      <p className="text-xs text-ink-muted mt-0.5">
+                        Upload 1 image (max 5 MB). It will be displayed below the
+                        registration details on the user dashboard. To upload a
+                        new image, delete the current one first.
+                      </p>
                     </div>
-                  )}
 
-                  {adminBanner ? (
-                    <div className="space-y-3">
-                      <div className="rounded-xl border border-line bg-canvas/50 p-3 flex flex-col items-center gap-3">
-                        <img
-                          src={adminBanner.dataUrl}
-                          alt={adminBanner.fileName}
-                          className="max-h-80 w-auto rounded-lg object-contain"
-                        />
-                        <div className="w-full flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
-                          <span className="text-ink-muted truncate">
-                            {adminBanner.fileName} (
-                            {(adminBanner.sizeBytes / (1024 * 1024)).toFixed(2)}{" "}
-                            MB)
-                          </span>
-                          <button
-                            type="button"
-                            disabled={bannerBusy}
-                            onClick={async () => {
+                    {bannerError && (
+                      <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                        {bannerError}
+                      </div>
+                    )}
+
+                    {adminBanner ? (
+                      <div className="space-y-3">
+                        <div className="rounded-xl border border-line bg-canvas/50 p-3 flex flex-col items-center gap-3">
+                          <img
+                            src={adminBanner.dataUrl}
+                            alt={adminBanner.fileName}
+                            className="max-h-80 w-auto rounded-lg object-contain"
+                          />
+                          <div className="w-full flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
+                            <span className="text-ink-muted truncate">
+                              {adminBanner.fileName} (
+                              {(adminBanner.sizeBytes / (1024 * 1024)).toFixed(2)}{" "}
+                              MB)
+                            </span>
+                            <button
+                              type="button"
+                              disabled={bannerBusy}
+                              onClick={async () => {
+                                const token = getStoredAdminToken();
+                                if (!token) return;
+                                setBannerError(null);
+                                setBannerBusy(true);
+                                try {
+                                  await deleteAdminBanner(token);
+                                  setAdminBanner(null);
+                                } catch (err) {
+                                  setBannerError(
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Failed to delete image."
+                                  );
+                                } finally {
+                                  setBannerBusy(false);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-semibold cursor-pointer"
+                            >
+                              {bannerBusy ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" />
+                              )}
+                              <span>Delete Image</span>
+                            </button>
+                          </div>
+                        </div>
+                        <p className="text-xs text-ink-muted">
+                          An image is already active. Delete it above before
+                          uploading another image.
+                        </p>
+                      </div>
+                    ) : (
+                      <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#B7C9BF] bg-canvas/50 hover:border-emerald-brand/60 p-8 text-center cursor-pointer transition-colors">
+                        {bannerBusy ? (
+                          <Loader2 className="w-6 h-6 animate-spin text-emerald-brand" />
+                        ) : (
+                          <Upload className="w-6 h-6 text-emerald-brand" />
+                        )}
+                        <span className="text-sm font-semibold text-ink">
+                          {bannerBusy
+                            ? "Uploading image..."
+                            : "Click to choose an image (max 5 MB)"}
+                        </span>
+                        <span className="text-xs text-ink-muted">
+                          PNG, JPG, WEBP, or GIF
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          disabled={bannerBusy}
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            setBannerError(null);
+                            if (file.size > 5 * 1024 * 1024) {
+                              setBannerError(
+                                "Image size must be under 5 MB."
+                              );
+                              return;
+                            }
+                            const reader = new FileReader();
+                            reader.onload = async () => {
+                              const dataUrl = String(reader.result || "");
                               const token = getStoredAdminToken();
                               if (!token) return;
-                              setBannerError(null);
                               setBannerBusy(true);
                               try {
-                                await deleteAdminBanner(token);
-                                setAdminBanner(null);
+                                const res = await uploadAdminBanner(token, {
+                                  fileName: file.name,
+                                  dataUrl,
+                                });
+                                setAdminBanner(res.banner);
                               } catch (err) {
                                 setBannerError(
                                   err instanceof Error
                                     ? err.message
-                                    : "Failed to delete image."
+                                    : "Upload failed."
                                 );
                               } finally {
                                 setBannerBusy(false);
                               }
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-semibold cursor-pointer"
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
+
+                {adminTab === "BOT" && (
+                  <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2.5">
+                        <QrCode className="w-5 h-5 text-emerald-brand" />
+                        <h2 className="font-display text-base font-bold text-ink">
+                          WhatsApp Bot Connection
+                        </h2>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${botLinkState.isReady
+                          ? "bg-emerald-brand/10 text-emerald-brand"
+                          : "bg-gold-accent/20 text-ink"
+                          }`}
+                      >
+                        {botLinkState.state}
+                      </span>
+                    </div>
+
+                    {botLinkState.isReady ? (
+                      <p className="text-sm text-ink-muted">
+                        Connected as{" "}
+                        <strong className="font-mono text-ink">
+                          +{botLinkState.linkedNumber}
+                        </strong>{" "}
+                        ({botLinkState.pushname || "Bot"}).
+                      </p>
+                    ) : botLinkState.qrDataUrl ? (
+                      <div className="text-center py-2">
+                        <p className="text-sm text-ink-muted mb-3">
+                          Scan this QR code in WhatsApp Linked Devices to connect:
+                        </p>
+                        <img
+                          src={botLinkState.qrDataUrl}
+                          alt="WhatsApp Link QR"
+                          className="w-56 h-56 mx-auto border border-line rounded-xl p-2 bg-white"
+                        />
+                      </div>
+                    ) : (
+                      <p className="text-sm text-ink-muted">
+                        Waiting for WhatsApp QR code... ({botLinkState.state})
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {adminTab === "ATTENDANCE" && (
+                  <div className="space-y-5">
+                    <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
+                      <div>
+                        <h2 className="font-display text-base font-bold text-ink">
+                          Attendance QR Scanner
+                        </h2>
+                        <p className="text-xs text-ink-muted">
+                          Scan delegate Pass QR or enter Registration Code (e.g.
+                          SSF-KDY-101 or 101).
+                        </p>
+                      </div>
+
+                      <QrScanner
+                        onScan={handleAttendanceScan}
+                        scanStatus={scanResult}
+                      />
+
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleAttendanceScan(manualRegCode);
+                        }}
+                        className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-line"
+                      >
+                        <input
+                          type="text"
+                          value={manualRegCode}
+                          onChange={(e) =>
+                            setManualRegCode(e.target.value.toUpperCase())
+                          }
+                          placeholder="SSF-KDY-101 or 101"
+                          className="w-full min-w-0 flex-1 px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 font-mono text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
+                        />
+                        <button
+                          type="submit"
+                          disabled={scanningSubmit || !manualRegCode.trim()}
+                          className="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          {scanningSubmit ? "Marking..." : "Mark Present"}
+                        </button>
+                      </form>
+
+                      {scanResult && (
+                        <div
+                          className={`p-3.5 rounded-xl border text-xs font-medium ${scanResult.type === "success"
+                            ? "bg-emerald-brand/10 border-emerald-brand/30 text-emerald-brand"
+                            : scanResult.type === "already"
+                              ? "bg-gold-accent/15 border-gold-accent/40 text-ink"
+                              : "bg-red-50 border-red-200 text-red-700"
+                            }`}
+                        >
+                          {scanResult.message}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="grid grid-cols-2 sm:inline-flex gap-1.5 p-1 rounded-xl bg-canvas border border-line w-full sm:w-auto">
+                          <button
+                            type="button"
+                            onClick={() => setAttendanceSubTab("PRESENT")}
+                            className={`w-full sm:w-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-center transition-colors cursor-pointer ${attendanceSubTab === "PRESENT"
+                              ? "bg-emerald-brand text-white"
+                              : "text-ink-muted hover:text-ink"
+                              }`}
                           >
-                            {bannerBusy ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            Present ({registrations.filter((r) => r.attended).length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAttendanceSubTab("PENDING")}
+                            className={`w-full sm:w-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-center transition-colors cursor-pointer ${attendanceSubTab === "PENDING"
+                              ? "bg-amber-600 text-white"
+                              : "text-ink-muted hover:text-ink"
+                              }`}
+                          >
+                            Pending ({registrations.filter((r) => !r.attended).length})
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const tok = getStoredAdminToken();
+                              if (!tok) return;
+                              try {
+                                const res = await downloadAttendanceExport(
+                                  tok,
+                                  attendanceSubTab === "PRESENT" ? "present" : "pending",
+                                  "xlsx"
+                                );
+                                if (res.savedNative) {
+                                  showAdminToast(`Saved to ${res.location}`);
+                                }
+                              } catch (err) {
+                                setError(err instanceof Error ? err.message : "Export failed.");
+                              }
+                            }}
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/5 text-ink text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                          >
+                            <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
+                            <span>Excel</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const tok = getStoredAdminToken();
+                              if (!tok) return;
+                              try {
+                                const res = await downloadAttendanceExport(
+                                  tok,
+                                  attendanceSubTab === "PRESENT" ? "present" : "pending",
+                                  "csv"
+                                );
+                                if (res.savedNative) {
+                                  showAdminToast(`Saved to ${res.location}`);
+                                }
+                              } catch (err) {
+                                setError(err instanceof Error ? err.message : "Export failed.");
+                              }
+                            }}
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/5 text-ink text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5 shrink-0" />
+                            <span>CSV</span>
+                          </button>
+                          {attendanceSubTab === "PENDING" && (
+                            <button
+                              type="button"
+                              disabled={
+                                registrations.filter((r) => !r.attended).length === 0
+                              }
+                              onClick={() => {
+                                const pendingRegs = registrations.filter(
+                                  (r) => !r.attended
+                                );
+                                setBulkMsgModal({
+                                  title: "Remind Pending Delegates",
+                                  subtitle:
+                                    "Send a WhatsApp reminder only to delegates whose attendance is still pending. Live attendance is re-checked right before each send.",
+                                  section: "PENDING_REMINDER",
+                                  recipients: pendingRegs,
+                                  skipIfAttended: true,
+                                  defaultMessage: `Assalamu Alaikum {{name}},\n\nSSF Kondotty Division Students Council has started / is about to begin at ${adminEvent?.venue || "Morayur"
+                                    }.\n\nYour attendance (${"{{regCode}}"
+                                    }) is still pending. Please proceed to the registration desk and mark your attendance immediately.`,
+                                });
+                              }}
+                              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                            >
+                              <Send className="w-3.5 h-3.5 shrink-0" />
+                              <span>Remind</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={attSearch}
+                            onChange={(e) => setAttSearch(e.target.value)}
+                            placeholder="Search name, code, phone..."
+                            className="w-full pl-8 pr-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                          />
+                        </div>
+                        <select
+                          value={attSectorFilter}
+                          onChange={(e) => setAttSectorFilter(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                        >
+                          <option value="ALL">All Sectors / Division</option>
+                          {sectorFilterOptions.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={attPositionFilter}
+                          onChange={(e) => setAttPositionFilter(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                        >
+                          <option value="ALL">All Positions</option>
+                          {positionFilterOptions.map((p) => (
+                            <option key={p} value={p}>
+                              {p}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {attendanceSubTab === "PRESENT" ? (
+                        <div className="divide-y divide-line">
+                          {filteredAttPresent.map((r) => (
+                            <div
+                              key={r.id}
+                              className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div>
+                                <p className="font-semibold text-ink">
+                                  {r.name}{" "}
+                                  <span className="font-mono text-ink-muted">
+                                    ({r.regCode})
+                                  </span>
+                                </p>
+                                <p className="text-ink-muted">
+                                  {r.committeeType === "SECTOR"
+                                    ? `${r.sectorName} Sector`
+                                    : "Division"}{" "}
+                                  · {r.position}
+                                </p>
+                                <p className="text-[11px] text-emerald-brand mt-0.5">
+                                  Marked by {r.attendedByName || "Admin"}
+                                  {r.attendedAt
+                                    ? ` · ${new Date(r.attendedAt).toLocaleTimeString("en-US", {
+                                      timeZone: "Asia/Kolkata",
+                                      hour: "numeric",
+                                      minute: "2-digit",
+                                      hour12: true,
+                                    })}`
+                                    : ""}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleUnmarkAttendance(r.regCode)}
+                                className="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 font-semibold transition-colors cursor-pointer"
+                              >
+                                Unmark Present
+                              </button>
+                            </div>
+                          ))}
+                          {filteredAttPresent.length === 0 && (
+                            <p className="text-xs text-ink-muted py-4 text-center">
+                              {registrations.filter((r) => r.attended).length === 0
+                                ? "No attendance marked yet."
+                                : "No matching present delegates found."}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="divide-y divide-line">
+                          {filteredAttPending.map((r) => (
+                            <div
+                              key={r.id}
+                              className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div>
+                                <p className="font-semibold text-ink">
+                                  {r.name}{" "}
+                                  <span className="font-mono text-ink-muted">
+                                    ({r.regCode})
+                                  </span>
+                                </p>
+                                <p className="text-ink-muted">
+                                  {r.committeeType === "SECTOR"
+                                    ? `${r.sectorName} Sector`
+                                    : "Division"}{" "}
+                                  · {r.position} · +{r.phone}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleAttendanceScan(r.regCode)}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-brand hover:bg-emerald-hover text-white font-semibold transition-colors cursor-pointer"
+                              >
+                                Mark Present
+                              </button>
+                            </div>
+                          ))}
+                          {filteredAttPending.length === 0 && (
+                            <p className="text-xs text-emerald-brand py-4 text-center font-medium">
+                              {registrations.filter((r) => !r.attended).length === 0
+                                ? "All registered delegates have been marked present!"
+                                : "No matching pending delegates found."}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {adminTab === "REGISTRATIONS" && (
+                  <>
+                    <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h2 className="font-display text-base font-bold text-ink">
+                            Registrations ({registrations.length})
+                          </h2>
+                          <p className="text-xs text-ink-muted">
+                            Division:{" "}
+                            {registrations.filter((r) => r.committeeType === "DIVISION").length}{" "}
+                            · Sector:{" "}
+                            {registrations.filter((r) => r.committeeType === "SECTOR").length}
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBulkMsgModal({
+                                title: "Bulk WhatsApp Message",
+                                subtitle:
+                                  "Send personalised WhatsApp messages (or Image/PDF with caption) to registered delegates.",
+                                section: "REGISTRATIONS",
+                                recipients: registrations,
+                                defaultMessage:
+                                  "Assalamu Alaikum {{name}},\n\nWelcome to SSF Kondotty Division Students Council 2026!",
+                              })
+                            }
+                            disabled={registrations.length === 0}
+                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-brand/30 bg-emerald-brand/10 hover:bg-emerald-brand/15 text-emerald-brand text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>Bulk WhatsApp</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setBulkCallOpen(true)}
+                            disabled={registrations.length === 0}
+                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-surface text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
+                          >
+                            <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+                            <span>Bulk Calling</span>
+                          </button>
+                          <button
+                            onClick={() => handleExport("excel")}
+                            disabled={exporting !== null}
+                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-surface text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                          >
+                            {exporting === "excel" ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                             ) : (
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
                             )}
-                            <span>Delete Image</span>
+                            <span>Excel</span>
+                          </button>
+                          <button
+                            onClick={() => handleExport("pdf")}
+                            disabled={exporting !== null}
+                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-emerald-brand/5 text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                          >
+                            {exporting === "pdf" ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5 shrink-0" />
+                            )}
+                            <span>PDF</span>
                           </button>
                         </div>
                       </div>
-                      <p className="text-xs text-ink-muted">
-                        An image is already active. Delete it above before
-                        uploading another image.
-                      </p>
-                    </div>
-                  ) : (
-                    <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#B7C9BF] bg-canvas/50 hover:border-emerald-brand/60 p-8 text-center cursor-pointer transition-colors">
-                      {bannerBusy ? (
-                        <Loader2 className="w-6 h-6 animate-spin text-emerald-brand" />
-                      ) : (
-                        <Upload className="w-6 h-6 text-emerald-brand" />
-                      )}
-                      <span className="text-sm font-semibold text-ink">
-                        {bannerBusy
-                          ? "Uploading image..."
-                          : "Click to choose an image (max 5 MB)"}
-                      </span>
-                      <span className="text-xs text-ink-muted">
-                        PNG, JPG, WEBP, or GIF
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/gif"
-                        disabled={bannerBusy}
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = "";
-                          if (!file) return;
-                          setBannerError(null);
-                          if (file.size > 5 * 1024 * 1024) {
-                            setBannerError(
-                              "Image size must be under 5 MB."
-                            );
-                            return;
-                          }
-                          const reader = new FileReader();
-                          reader.onload = async () => {
-                            const dataUrl = String(reader.result || "");
-                            const token = getStoredAdminToken();
-                            if (!token) return;
-                            setBannerBusy(true);
-                            try {
-                              const res = await uploadAdminBanner(token, {
-                                fileName: file.name,
-                                dataUrl,
-                              });
-                              setAdminBanner(res.banner);
-                            } catch (err) {
-                              setBannerError(
-                                err instanceof Error
-                                  ? err.message
-                                  : "Upload failed."
-                              );
-                            } finally {
-                              setBannerBusy(false);
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        }}
-                      />
-                    </label>
-                  )}
-                </div>
-              )}
-
-              {adminTab === "BOT" && (
-                <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2.5">
-                      <QrCode className="w-5 h-5 text-emerald-brand" />
-                      <h2 className="font-display text-base font-bold text-ink">
-                        WhatsApp Bot Connection
-                      </h2>
-                    </div>
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-semibold ${botLinkState.isReady
-                        ? "bg-emerald-brand/10 text-emerald-brand"
-                        : "bg-gold-accent/20 text-ink"
-                        }`}
-                    >
-                      {botLinkState.state}
-                    </span>
-                  </div>
-
-                  {botLinkState.isReady ? (
-                    <p className="text-sm text-ink-muted">
-                      Connected as{" "}
-                      <strong className="font-mono text-ink">
-                        +{botLinkState.linkedNumber}
-                      </strong>{" "}
-                      ({botLinkState.pushname || "Bot"}).
-                    </p>
-                  ) : botLinkState.qrDataUrl ? (
-                    <div className="text-center py-2">
-                      <p className="text-sm text-ink-muted mb-3">
-                        Scan this QR code in WhatsApp Linked Devices to connect:
-                      </p>
-                      <img
-                        src={botLinkState.qrDataUrl}
-                        alt="WhatsApp Link QR"
-                        className="w-56 h-56 mx-auto border border-line rounded-xl p-2 bg-white"
-                      />
-                    </div>
-                  ) : (
-                    <p className="text-sm text-ink-muted">
-                      Waiting for WhatsApp QR code... ({botLinkState.state})
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {adminTab === "ATTENDANCE" && (
-                <div className="space-y-5">
-                  <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
-                    <div>
-                      <h2 className="font-display text-base font-bold text-ink">
-                        Attendance QR Scanner
-                      </h2>
-                      <p className="text-xs text-ink-muted">
-                        Scan delegate Pass QR or enter Registration Code (e.g.
-                        SSF-KDY-101 or 101).
-                      </p>
-                    </div>
-
-                    <QrScanner
-                      onScan={handleAttendanceScan}
-                      scanStatus={scanResult}
-                    />
-
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleAttendanceScan(manualRegCode);
-                      }}
-                      className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-line"
-                    >
-                      <input
-                        type="text"
-                        value={manualRegCode}
-                        onChange={(e) =>
-                          setManualRegCode(e.target.value.toUpperCase())
-                        }
-                        placeholder="SSF-KDY-101 or 101"
-                        className="w-full min-w-0 flex-1 px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 font-mono text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
-                      />
-                      <button
-                        type="submit"
-                        disabled={scanningSubmit || !manualRegCode.trim()}
-                        className="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
-                      >
-                        {scanningSubmit ? "Marking..." : "Mark Present"}
-                      </button>
-                    </form>
-
-                    {scanResult && (
-                      <div
-                        className={`p-3.5 rounded-xl border text-xs font-medium ${scanResult.type === "success"
-                          ? "bg-emerald-brand/10 border-emerald-brand/30 text-emerald-brand"
-                          : scanResult.type === "already"
-                            ? "bg-gold-accent/15 border-gold-accent/40 text-ink"
-                            : "bg-red-50 border-red-200 text-red-700"
-                          }`}
-                      >
-                        {scanResult.message}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex gap-1.5 p-1 rounded-xl bg-canvas border border-line">
-                        <button
-                          type="button"
-                          onClick={() => setAttendanceSubTab("PRESENT")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${attendanceSubTab === "PRESENT"
-                            ? "bg-emerald-brand text-white"
-                            : "text-ink-muted hover:text-ink"
-                            }`}
-                        >
-                          Present ({registrations.filter((r) => r.attended).length})
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setAttendanceSubTab("PENDING")}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${attendanceSubTab === "PENDING"
-                            ? "bg-amber-600 text-white"
-                            : "text-ink-muted hover:text-ink"
-                            }`}
-                        >
-                          Pending ({registrations.filter((r) => !r.attended).length})
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 w-full sm:w-auto">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const tok = getStoredAdminToken();
-                            if (!tok) return;
-                            downloadAttendanceExport(
-                              tok,
-                              attendanceSubTab === "PRESENT" ? "present" : "pending",
-                              "xlsx"
-                            );
-                          }}
-                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/5 text-ink text-[11px] font-semibold whitespace-nowrap cursor-pointer"
-                        >
-                          <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
-                          <span>Excel</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const tok = getStoredAdminToken();
-                            if (!tok) return;
-                            downloadAttendanceExport(
-                              tok,
-                              attendanceSubTab === "PRESENT" ? "present" : "pending",
-                              "csv"
-                            );
-                          }}
-                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-line bg-canvas hover:bg-emerald-brand/5 text-ink text-[11px] font-semibold whitespace-nowrap cursor-pointer"
-                        >
-                          <Download className="w-3.5 h-3.5 shrink-0" />
-                          <span>CSV</span>
-                        </button>
-                        {attendanceSubTab === "PENDING" && (
-                          <button
-                            type="button"
-                            disabled={
-                              registrations.filter((r) => !r.attended).length === 0
-                            }
-                            onClick={() => {
-                              const pendingRegs = registrations.filter(
-                                (r) => !r.attended
-                              );
-                              setBulkMsgModal({
-                                title: "Remind Pending Delegates",
-                                subtitle:
-                                  "Send a WhatsApp reminder only to delegates whose attendance is still pending. Live attendance is re-checked right before each send.",
-                                section: "PENDING_REMINDER",
-                                recipients: pendingRegs,
-                                skipIfAttended: true,
-                                defaultMessage: `Assalamu Alaikum {{name}},\n\nSSF Kondotty Division Students Council has started / is about to begin at ${adminEvent?.venue || "Morayur"
-                                  }.\n\nYour attendance (${"{{regCode}}"
-                                  }) is still pending. Please proceed to the registration desk and mark your attendance immediately.`,
-                              });
-                            }}
-                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer"
-                          >
-                            <Send className="w-3.5 h-3.5 shrink-0" />
-                            <span>Remind</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={attSearch}
-                          onChange={(e) => setAttSearch(e.target.value)}
-                          placeholder="Search name, code, phone..."
-                          className="w-full pl-8 pr-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                        />
-                      </div>
-                      <select
-                        value={attSectorFilter}
-                        onChange={(e) => setAttSectorFilter(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                      >
-                        <option value="ALL">All Sectors / Division</option>
-                        {sectorFilterOptions.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                      <select
-                        value={attPositionFilter}
-                        onChange={(e) => setAttPositionFilter(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                      >
-                        <option value="ALL">All Positions</option>
-                        {positionFilterOptions.map((p) => (
-                          <option key={p} value={p}>
-                            {p}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {attendanceSubTab === "PRESENT" ? (
-                      <div className="divide-y divide-line">
-                        {filteredAttPresent.map((r) => (
-                          <div
-                            key={r.id}
-                            className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                          >
-                            <div>
-                              <p className="font-semibold text-ink">
-                                {r.name}{" "}
-                                <span className="font-mono text-ink-muted">
-                                  ({r.regCode})
-                                </span>
-                              </p>
-                              <p className="text-ink-muted">
-                                {r.committeeType === "SECTOR"
-                                  ? `${r.sectorName} Sector`
-                                  : "Division"}{" "}
-                                · {r.position}
-                              </p>
-                              <p className="text-[11px] text-emerald-brand mt-0.5">
-                                Marked by {r.attendedByName || "Admin"}
-                                {r.attendedAt
-                                  ? ` · ${new Date(r.attendedAt).toLocaleTimeString("en-US", {
-                                    timeZone: "Asia/Kolkata",
-                                    hour: "numeric",
-                                    minute: "2-digit",
-                                    hour12: true,
-                                  })}`
-                                  : ""}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleUnmarkAttendance(r.regCode)}
-                              className="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 font-semibold transition-colors cursor-pointer"
-                            >
-                              Unmark Present
-                            </button>
-                          </div>
-                        ))}
-                        {filteredAttPresent.length === 0 && (
-                          <p className="text-xs text-ink-muted py-4 text-center">
-                            {registrations.filter((r) => r.attended).length === 0
-                              ? "No attendance marked yet."
-                              : "No matching present delegates found."}
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="divide-y divide-line">
-                        {filteredAttPending.map((r) => (
-                          <div
-                            key={r.id}
-                            className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                          >
-                            <div>
-                              <p className="font-semibold text-ink">
-                                {r.name}{" "}
-                                <span className="font-mono text-ink-muted">
-                                  ({r.regCode})
-                                </span>
-                              </p>
-                              <p className="text-ink-muted">
-                                {r.committeeType === "SECTOR"
-                                  ? `${r.sectorName} Sector`
-                                  : "Division"}{" "}
-                                · {r.position} · +{r.phone}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleAttendanceScan(r.regCode)}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-brand hover:bg-emerald-hover text-white font-semibold transition-colors cursor-pointer"
-                            >
-                              Mark Present
-                            </button>
-                          </div>
-                        ))}
-                        {filteredAttPending.length === 0 && (
-                          <p className="text-xs text-emerald-brand py-4 text-center font-medium">
-                            {registrations.filter((r) => !r.attended).length === 0
-                              ? "All registered delegates have been marked present!"
-                              : "No matching pending delegates found."}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {adminTab === "REGISTRATIONS" && (
-                <>
-                  <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2 className="font-display text-base font-bold text-ink">
-                          Registrations ({registrations.length})
-                        </h2>
-                        <p className="text-xs text-ink-muted">
-                          Division:{" "}
-                          {registrations.filter((r) => r.committeeType === "DIVISION").length}{" "}
-                          · Sector:{" "}
-                          {registrations.filter((r) => r.committeeType === "SECTOR").length}
-                        </p>
-                      </div>
-                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setBulkMsgModal({
-                              title: "Bulk WhatsApp Message",
-                              subtitle:
-                                "Send personalised WhatsApp messages (or Image/PDF with caption) to registered delegates.",
-                              section: "REGISTRATIONS",
-                              recipients: registrations,
-                              defaultMessage:
-                                "Assalamu Alaikum {{name}},\n\nWelcome to SSF Kondotty Division Students Council 2026!",
-                            })
-                          }
-                          disabled={registrations.length === 0}
-                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-brand/30 bg-emerald-brand/10 hover:bg-emerald-brand/15 text-emerald-brand text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>Bulk WhatsApp</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setBulkCallOpen(true)}
-                          disabled={registrations.length === 0}
-                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-surface text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50"
-                        >
-                          <PhoneCall className="w-3.5 h-3.5 shrink-0" />
-                          <span>Bulk Calling</span>
-                        </button>
-                        <button
-                          onClick={() => handleExport("excel")}
-                          disabled={exporting !== null}
-                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-surface text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
-                        >
-                          {exporting === "excel" ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                          ) : (
-                            <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
-                          )}
-                          <span>Excel</span>
-                        </button>
-                        <button
-                          onClick={() => handleExport("pdf")}
-                          disabled={exporting !== null}
-                          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-canvas hover:bg-emerald-brand/5 text-ink text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
-                        >
-                          {exporting === "pdf" ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                          ) : (
-                            <Download className="w-3.5 h-3.5 shrink-0" />
-                          )}
-                          <span>PDF</span>
-                        </button>
-                      </div>
-                    </div>
 
                       <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-canvas border border-line">
                         {(["ALL", "DIVISION", "SECTOR", "UNFILLED"] as const).map((tab) => {
@@ -1641,7 +1664,7 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                               key={tab}
                               type="button"
                               onClick={() => setRegFilter(tab)}
-                            className={`w-full py-2 px-1 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-center whitespace-nowrap transition-colors cursor-pointer ${regFilter === tab
+                              className={`w-full py-2 px-1 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold text-center whitespace-nowrap transition-colors cursor-pointer ${regFilter === tab
                                 ? "bg-emerald-brand text-white shadow-2xs"
                                 : "text-ink-muted hover:text-ink hover:bg-surface/60"
                                 }`}
@@ -1917,443 +1940,443 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                       }
                     </div>
                   </>
-              )}
+                )}
 
-                  {adminTab === "SUPER_ADMIN" && admin.isSuperAdmin && (
-                    <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
-                      <div>
-                        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-brand mb-1">
-                          <Shield className="w-3.5 h-3.5" />
-                          <span>Super Admin Controls</span>
+                {adminTab === "SUPER_ADMIN" && admin.isSuperAdmin && (
+                  <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-brand mb-1">
+                        <Shield className="w-3.5 h-3.5" />
+                        <span>Super Admin Controls</span>
+                      </div>
+                      <h2 className="font-display text-base font-bold text-ink">
+                        Manage Admins ({admins.length})
+                      </h2>
+                      <p className="text-xs text-ink-muted">
+                        Add or remove committee admins who can log in via WhatsApp OTP.
+                      </p>
+                    </div>
+
+                    {manageError && (
+                      <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                        {manageError}
+                      </div>
+                    )}
+
+                    <form
+                      onSubmit={handleAddAdmin}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+                    >
+                      <input
+                        type="text"
+                        required
+                        value={newAdminName}
+                        onChange={(e) => setNewAdminName(e.target.value.toUpperCase())}
+                        placeholder="ADMIN NAME"
+                        className="sm:col-span-5 px-3 py-2 rounded-xl border border-line bg-canvas/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
+                      />
+                      <div className="sm:col-span-4 flex rounded-xl border border-line bg-canvas/50 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-brand/30 focus-within:border-emerald-brand">
+                        <span className="px-2.5 py-2 bg-canvas border-r border-line font-mono text-xs font-semibold text-ink">
+                          +91
+                        </span>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          required
+                          value={newAdminPhone}
+                          onChange={(e) =>
+                            setNewAdminPhone(e.target.value.replace(/\D/g, ""))
+                          }
+                          placeholder="10-digit phone"
+                          className="w-full px-2.5 py-2 bg-transparent font-mono text-xs text-ink focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={managingAdmin}
+                        className="sm:col-span-3 py-2 px-3 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        {managingAdmin ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <UserPlus className="w-3.5 h-3.5" />
+                        )}
+                        <span>Add Admin</span>
+                      </button>
+                    </form>
+
+                    <div className="divide-y divide-line">
+                      {admins.map((a) => (
+                        <div
+                          key={a.id}
+                          className="py-2.5 flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-sm font-semibold text-ink">
+                              {a.name}
+                            </span>
+                            <span className="font-mono text-xs text-ink-muted">
+                              {a.maskedPhone}
+                            </span>
+                            {a.isSuperAdmin && (
+                              <span className="px-2 py-0.5 rounded-full bg-gold-accent/20 text-ink text-[11px] font-semibold">
+                                Super Admin
+                              </span>
+                            )}
+                          </div>
+                          {!a.isSuperAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveAdmin(a.id)}
+                              className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                              title="Remove admin"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
                         </div>
-                        <h2 className="font-display text-base font-bold text-ink">
-                          Manage Admins ({admins.length})
-                        </h2>
-                        <p className="text-xs text-ink-muted">
-                          Add or remove committee admins who can log in via WhatsApp OTP.
+                      ))}
+                    </div>
+
+                    <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-xs font-bold text-ink">
+                          Attendance Audit Logs ({auditLogs.length})
+                        </h3>
+                        <p className="text-[11px] text-ink-muted">
+                          Permanently clear all recorded attendance mark/unmark audit entries.
+                        </p>
+                      </div>
+                      {confirmClearAudit ? (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleClearAuditLogs}
+                            disabled={clearingAuditLogs}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                          >
+                            {clearingAuditLogs ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-3.5 h-3.5" />
+                            )}
+                            <span>Confirm Clear All</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmClearAudit(false)}
+                            className="px-3 py-1.5 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={auditLogs.length === 0}
+                          onClick={() => setConfirmClearAudit(true)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-700 text-xs font-semibold cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Clear Audit Logs</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {adminTab === "OVERVIEW" && (
+                  <div className="space-y-4">
+                    <form
+                      onSubmit={handleSaveEventSettings}
+                      className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
+                            <Calendar className="w-4 h-4 text-emerald-brand" />
+                            <span>Event Schedule &amp; Venue</span>
+                          </h2>
+                          <p className="text-xs text-ink-muted">
+                            Updates the live countdown on user dashboards. When
+                            server time reaches this schedule, the programme begins
+                            automatically.
+                          </p>
+                        </div>
+                        {adminEvent?.hasBegun && (
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-brand/10 text-emerald-brand text-xs font-semibold">
+                            Programme Active
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium text-ink-muted mb-1">
+                            Event Date
+                          </label>
+                          <input
+                            type="date"
+                            required
+                            value={eventForm.eventDate}
+                            onChange={(e) =>
+                              setEventForm((f) => ({
+                                ...f,
+                                eventDate: e.target.value,
+                              }))
+                            }
+                            className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-ink-muted mb-1">
+                            Start Time (IST)
+                          </label>
+                          <input
+                            type="time"
+                            required
+                            value={eventForm.eventTime}
+                            onChange={(e) =>
+                              setEventForm((f) => ({
+                                ...f,
+                                eventTime: e.target.value,
+                              }))
+                            }
+                            className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-ink-muted mb-1">
+                            Venue
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={eventForm.venue}
+                            onChange={(e) =>
+                              setEventForm((f) => ({
+                                ...f,
+                                venue: e.target.value,
+                              }))
+                            }
+                            placeholder="Morayur"
+                            className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        {eventSaveMsg ? (
+                          <p className="text-xs font-medium text-emerald-brand">
+                            {eventSaveMsg}
+                          </p>
+                        ) : (
+                          <span />
+                        )}
+                        <button
+                          type="submit"
+                          disabled={savingEvent}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          {savingEvent && (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          )}
+                          <span>Save Event Schedule</span>
+                        </button>
+                      </div>
+                    </form>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
+                        <p className="text-xs font-semibold text-ink-muted">
+                          Attendance Overview
+                        </p>
+                        <p className="font-display text-2xl font-bold text-ink">
+                          {commOverview?.attendance.present ??
+                            registrations.filter((r) => r.attended).length}{" "}
+                          <span className="text-sm font-normal text-ink-muted">
+                            /{" "}
+                            {commOverview?.attendance.totalRegistered ??
+                              registrations.length}
+                          </span>
+                        </p>
+                        <p className="text-xs text-amber-700 font-medium">
+                          Pending:{" "}
+                          {commOverview?.attendance.pending ??
+                            registrations.filter((r) => !r.attended).length}
                         </p>
                       </div>
 
-                      {manageError && (
-                        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                          {manageError}
-                        </div>
-                      )}
-
-                      <form
-                        onSubmit={handleAddAdmin}
-                        className="grid grid-cols-1 sm:grid-cols-12 gap-2.5"
-                      >
-                        <input
-                          type="text"
-                          required
-                          value={newAdminName}
-                          onChange={(e) => setNewAdminName(e.target.value.toUpperCase())}
-                          placeholder="ADMIN NAME"
-                          className="sm:col-span-5 px-3 py-2 rounded-xl border border-line bg-canvas/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
-                        />
-                        <div className="sm:col-span-4 flex rounded-xl border border-line bg-canvas/50 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-brand/30 focus-within:border-emerald-brand">
-                          <span className="px-2.5 py-2 bg-canvas border-r border-line font-mono text-xs font-semibold text-ink">
-                            +91
+                      <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
+                        <p className="text-xs font-semibold text-ink-muted">
+                          Bulk WhatsApp Messaging
+                        </p>
+                        <p className="font-display text-2xl font-bold text-emerald-brand">
+                          {commOverview?.messaging.sent ?? 0}{" "}
+                          <span className="text-sm font-normal text-ink-muted">
+                            sent
                           </span>
-                          <input
-                            type="tel"
-                            inputMode="numeric"
-                            maxLength={10}
-                            required
-                            value={newAdminPhone}
-                            onChange={(e) =>
-                              setNewAdminPhone(e.target.value.replace(/\D/g, ""))
-                            }
-                            placeholder="10-digit phone"
-                            className="w-full px-2.5 py-2 bg-transparent font-mono text-xs text-ink focus:outline-none"
-                          />
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={managingAdmin}
-                          className="sm:col-span-3 py-2 px-3 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          {managingAdmin ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <UserPlus className="w-3.5 h-3.5" />
-                          )}
-                          <span>Add Admin</span>
-                        </button>
-                      </form>
-
-                      <div className="divide-y divide-line">
-                        {admins.map((a) => (
-                          <div
-                            key={a.id}
-                            className="py-2.5 flex items-center justify-between gap-2"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <span className="text-sm font-semibold text-ink">
-                                {a.name}
-                              </span>
-                              <span className="font-mono text-xs text-ink-muted">
-                                {a.maskedPhone}
-                              </span>
-                              {a.isSuperAdmin && (
-                                <span className="px-2 py-0.5 rounded-full bg-gold-accent/20 text-ink text-[11px] font-semibold">
-                                  Super Admin
-                                </span>
-                              )}
-                            </div>
-                            {!a.isSuperAdmin && (
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveAdmin(a.id)}
-                                className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Remove admin"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        ))}
+                        </p>
+                        <p className="text-xs text-ink-muted">
+                          Failed: {commOverview?.messaging.failed ?? 0} · Queued:{" "}
+                          {commOverview?.messaging.pending ?? 0}
+                        </p>
                       </div>
 
-                      <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <h3 className="text-xs font-bold text-ink">
-                            Attendance Audit Logs ({auditLogs.length})
-                          </h3>
-                          <p className="text-[11px] text-ink-muted">
-                            Permanently clear all recorded attendance mark/unmark audit entries.
-                          </p>
-                        </div>
-                        {confirmClearAudit ? (
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={handleClearAuditLogs}
-                              disabled={clearingAuditLogs}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
-                            >
-                              {clearingAuditLogs ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <Trash2 className="w-3.5 h-3.5" />
-                              )}
-                              <span>Confirm Clear All</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmClearAudit(false)}
-                              className="px-3 py-1.5 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={auditLogs.length === 0}
-                            onClick={() => setConfirmClearAudit(true)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-700 text-xs font-semibold cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Clear Audit Logs</span>
-                          </button>
-                        )}
+                      <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
+                        <p className="text-xs font-semibold text-ink-muted">
+                          Bulk Voice Calling
+                        </p>
+                        <p className="font-display text-2xl font-bold text-ink">
+                          {commOverview?.calling.answered ?? 0}{" "}
+                          <span className="text-sm font-normal text-ink-muted">
+                            answered
+                          </span>
+                        </p>
+                        <p className="text-xs text-ink-muted">
+                          Missed: {commOverview?.calling.notAnswered ?? 0} ·
+                          Failed: {commOverview?.calling.failed ?? 0}
+                        </p>
                       </div>
                     </div>
-                  )}
 
-                  {adminTab === "OVERVIEW" && (
-                    <div className="space-y-4">
-                      <form
-                        onSubmit={handleSaveEventSettings}
-                        className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-4"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                              <Calendar className="w-4 h-4 text-emerald-brand" />
-                              <span>Event Schedule &amp; Venue</span>
-                            </h2>
-                            <p className="text-xs text-ink-muted">
-                              Updates the live countdown on user dashboards. When
-                              server time reaches this schedule, the programme begins
-                              automatically.
-                            </p>
-                          </div>
-                          {adminEvent?.hasBegun && (
-                            <span className="px-2.5 py-1 rounded-full bg-emerald-brand/10 text-emerald-brand text-xs font-semibold">
-                              Programme Active
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <div>
-                            <label className="block text-xs font-medium text-ink-muted mb-1">
-                              Event Date
-                            </label>
-                            <input
-                              type="date"
-                              required
-                              value={eventForm.eventDate}
-                              onChange={(e) =>
-                                setEventForm((f) => ({
-                                  ...f,
-                                  eventDate: e.target.value,
-                                }))
-                              }
-                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-medium text-ink-muted mb-1">
-                              Start Time (IST)
-                            </label>
-                            <input
-                              type="time"
-                              required
-                              value={eventForm.eventTime}
-                              onChange={(e) =>
-                                setEventForm((f) => ({
-                                  ...f,
-                                  eventTime: e.target.value,
-                                }))
-                              }
-                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-medium text-ink-muted mb-1">
-                              Venue
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              value={eventForm.venue}
-                              onChange={(e) =>
-                                setEventForm((f) => ({
-                                  ...f,
-                                  venue: e.target.value,
-                                }))
-                              }
-                              placeholder="Morayur"
-                              className="w-full px-3 py-2 rounded-xl border border-line bg-canvas/60 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          {eventSaveMsg ? (
-                            <p className="text-xs font-medium text-emerald-brand">
-                              {eventSaveMsg}
-                            </p>
-                          ) : (
-                            <span />
-                          )}
+                    {bulkJobs.length > 0 && (
+                      <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="font-display text-sm font-bold text-ink">
+                            Recent Bulk Jobs ({bulkJobs.length})
+                          </h3>
                           <button
-                            type="submit"
-                            disabled={savingEvent}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-brand hover:bg-emerald-hover disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                            type="button"
+                            onClick={handleClearBulkJobs}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
                           >
-                            {savingEvent && (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            )}
-                            <span>Save Event Schedule</span>
+                            <Trash2 className="w-3 h-3" />
+                            <span>Clear All</span>
                           </button>
                         </div>
-                      </form>
-
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
-                          <p className="text-xs font-semibold text-ink-muted">
-                            Attendance Overview
-                          </p>
-                          <p className="font-display text-2xl font-bold text-ink">
-                            {commOverview?.attendance.present ??
-                              registrations.filter((r) => r.attended).length}{" "}
-                            <span className="text-sm font-normal text-ink-muted">
-                              /{" "}
-                              {commOverview?.attendance.totalRegistered ??
-                                registrations.length}
-                            </span>
-                          </p>
-                          <p className="text-xs text-amber-700 font-medium">
-                            Pending:{" "}
-                            {commOverview?.attendance.pending ??
-                              registrations.filter((r) => !r.attended).length}
-                          </p>
-                        </div>
-
-                        <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
-                          <p className="text-xs font-semibold text-ink-muted">
-                            Bulk WhatsApp Messaging
-                          </p>
-                          <p className="font-display text-2xl font-bold text-emerald-brand">
-                            {commOverview?.messaging.sent ?? 0}{" "}
-                            <span className="text-sm font-normal text-ink-muted">
-                              sent
-                            </span>
-                          </p>
-                          <p className="text-xs text-ink-muted">
-                            Failed: {commOverview?.messaging.failed ?? 0} · Queued:{" "}
-                            {commOverview?.messaging.pending ?? 0}
-                          </p>
-                        </div>
-
-                        <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-2">
-                          <p className="text-xs font-semibold text-ink-muted">
-                            Bulk Voice Calling
-                          </p>
-                          <p className="font-display text-2xl font-bold text-ink">
-                            {commOverview?.calling.answered ?? 0}{" "}
-                            <span className="text-sm font-normal text-ink-muted">
-                              answered
-                            </span>
-                          </p>
-                          <p className="text-xs text-ink-muted">
-                            Missed: {commOverview?.calling.notAnswered ?? 0} ·
-                            Failed: {commOverview?.calling.failed ?? 0}
-                          </p>
+                        <div className="divide-y divide-line">
+                          {bulkJobs.slice(0, 10).map((job) => (
+                            <div
+                              key={job.id}
+                              className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div>
+                                <p className="font-semibold text-ink">
+                                  #{job.id} ·{" "}
+                                  {job.type === "BULK_CALL"
+                                    ? "Bulk Voice Call"
+                                    : `Bulk WhatsApp (${job.section})`}
+                                </p>
+                                <p className="text-ink-muted">
+                                  {new Date(job.createdAt).toLocaleString()}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-ink-muted">
+                                  {job.type === "BULK_CALL"
+                                    ? job.completedCount ?? job.sentCount
+                                    : job.sentCount}
+                                  /{job.totalCount}
+                                  {job.failedCount > 0
+                                    ? ` (${job.failedCount} failed)`
+                                    : ""}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-brand/10 text-emerald-brand font-semibold">
+                                  {job.status}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteBulkJob(job.id)}
+                                  title="Delete job"
+                                  aria-label="Delete job"
+                                  className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
+                    )}
 
-                      {bulkJobs.length > 0 && (
-                        <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="font-display text-sm font-bold text-ink">
-                              Recent Bulk Jobs ({bulkJobs.length})
-                            </h3>
+                    <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-display text-sm font-bold text-ink">
+                          Attendance Audit Logs ({auditLogs.length})
+                        </h3>
+                        {admin.isSuperAdmin && auditLogs.length > 0 && (
+                          confirmClearAudit ? (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={handleClearAuditLogs}
+                                disabled={clearingAuditLogs}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                              >
+                                {clearingAuditLogs ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Trash2 className="w-3 h-3" />
+                                )}
+                                <span>Confirm Clear</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmClearAudit(false)}
+                                className="px-2.5 py-1 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
                             <button
                               type="button"
-                              onClick={handleClearBulkJobs}
+                              onClick={() => setConfirmClearAudit(true)}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
                             >
                               <Trash2 className="w-3 h-3" />
                               <span>Clear All</span>
                             </button>
-                          </div>
-                          <div className="divide-y divide-line">
-                            {bulkJobs.slice(0, 10).map((job) => (
-                              <div
-                                key={job.id}
-                                className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                              >
-                                <div>
-                                  <p className="font-semibold text-ink">
-                                    #{job.id} ·{" "}
-                                    {job.type === "BULK_CALL"
-                                      ? "Bulk Voice Call"
-                                      : `Bulk WhatsApp (${job.section})`}
-                                  </p>
-                                  <p className="text-ink-muted">
-                                    {new Date(job.createdAt).toLocaleString()}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="font-mono text-ink-muted">
-                                    {job.type === "BULK_CALL"
-                                      ? job.completedCount ?? job.sentCount
-                                      : job.sentCount}
-                                    /{job.totalCount}
-                                    {job.failedCount > 0
-                                      ? ` (${job.failedCount} failed)`
-                                      : ""}
-                                  </span>
-                                  <span className="px-2 py-0.5 rounded-full bg-emerald-brand/10 text-emerald-brand font-semibold">
-                                    {job.status}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteBulkJob(job.id)}
-                                    title="Delete job"
-                                    aria-label="Delete job"
-                                    className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="font-display text-sm font-bold text-ink">
-                            Attendance Audit Logs ({auditLogs.length})
-                          </h3>
-                          {admin.isSuperAdmin && auditLogs.length > 0 && (
-                            confirmClearAudit ? (
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={handleClearAuditLogs}
-                                  disabled={clearingAuditLogs}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
-                                >
-                                  {clearingAuditLogs ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" />
-                                  ) : (
-                                    <Trash2 className="w-3 h-3" />
-                                  )}
-                                  <span>Confirm Clear</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmClearAudit(false)}
-                                  className="px-2.5 py-1 rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmClearAudit(true)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                                <span>Clear All</span>
-                              </button>
-                            )
-                          )}
-                        </div>
-                        {auditLogs.length === 0 ? (
-                          <p className="text-xs text-ink-muted">
-                            No attendance actions recorded yet.
-                          </p>
-                        ) : (
-                          <div className="divide-y divide-line">
-                            {auditLogs.slice(0, 20).map((log) => (
-                              <div
-                                key={log.id}
-                                className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                              >
-                                <div>
-                                  <p className="font-semibold text-ink">
-                                    {log.memberName}{" "}
-                                    <span className="font-mono text-ink-muted">
-                                      ({log.regCode})
-                                    </span>
-                                  </p>
-                                  <p className="text-ink-muted">
-                                    {log.action} by {log.adminName}
-                                  </p>
-                                </div>
-                                <span className="font-mono text-[11px] text-ink-muted">
-                                  {new Date(log.createdAt).toLocaleString()}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
+                          )
                         )}
                       </div>
+                      {auditLogs.length === 0 ? (
+                        <p className="text-xs text-ink-muted">
+                          No attendance actions recorded yet.
+                        </p>
+                      ) : (
+                        <div className="divide-y divide-line">
+                          {auditLogs.slice(0, 20).map((log) => (
+                            <div
+                              key={log.id}
+                              className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div>
+                                <p className="font-semibold text-ink">
+                                  {log.memberName}{" "}
+                                  <span className="font-mono text-ink-muted">
+                                    ({log.regCode})
+                                  </span>
+                                </p>
+                                <p className="text-ink-muted">
+                                  {log.action} by {log.adminName}
+                                </p>
+                              </div>
+                              <span className="font-mono text-[11px] text-ink-muted">
+                                {new Date(log.createdAt).toLocaleString()}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-            </div>
+                  </div>
+                )}
+              </div>
+          </div>
         </main>
 
         {bulkMsgModal && (
@@ -2858,6 +2881,12 @@ function AdminPanel({ onSwitchToUser }: { onSwitchToUser: () => void }) {
                 OK
               </button>
             </div>
+          </div>
+        )}
+
+        {adminToast && (
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-emerald-brand text-white text-xs font-semibold shadow-lg whitespace-nowrap">
+            {adminToast}
           </div>
         )}
       </div>
@@ -3415,7 +3444,7 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
   const handleLogout = useCallback(() => {
     const activeToken = getStoredToken();
     if (activeToken) {
-      unregisterPushToken(activeToken, getCurrentPushToken()).catch(() => {});
+      unregisterPushToken(activeToken, getCurrentPushToken()).catch(() => { });
     }
     clearPushSession();
     clearStoredToken();
@@ -3449,7 +3478,7 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
           setRegistration(res.registration);
           writeOfflineCache({ registration: res.registration });
         })
-        .catch(() => {});
+        .catch(() => { });
     });
     const verifyActiveSession = () => {
       if (document.visibilityState === "hidden") return;
