@@ -217,7 +217,9 @@ a {
 
 /* Hero */
 .hero {
-  background: linear-gradient(135deg, #073f2d 0%, #0b5d43 58%, #107354 100%);
+  background:
+    radial-gradient(circle at 82% 22%, rgba(200, 150, 62, 0.14) 0%, transparent 48%),
+    linear-gradient(135deg, #090c0b 0%, #111715 58%, #18211d 100%);
   color: #ffffff;
   padding: 2.4rem 0 3rem;
   position: relative;
