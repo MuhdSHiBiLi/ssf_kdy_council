@@ -6,6 +6,7 @@ const RegistrationService = require("../services/registrationService");
 const ExportService = require("../services/exportService");
 const WhatsAppService = require("../services/whatsappService");
 const BulkQueueService = require("../services/bulkQueueService");
+const PushNotificationService = require("../services/pushNotificationService");
 
     function createExportController({ getClient, getBotState } = {}) {
         return {
@@ -82,6 +83,11 @@ const BulkQueueService = require("../services/bulkQueueService");
                             );
                         });
                     }
+
+                    PushNotificationService.sendAttendanceMarked(
+                        reg,
+                        req.councilAdmin?.name || "Admin"
+                    ).catch(() => {});
                 }
 
                 return res.json({
@@ -136,6 +142,10 @@ const BulkQueueService = require("../services/bulkQueueService");
                             );
                         });
                     }
+
+                    PushNotificationService.sendAttendanceUnmarked(reg).catch(
+                        () => {}
+                    );
                 }
 
                 return res.json({

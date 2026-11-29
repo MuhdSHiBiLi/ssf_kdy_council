@@ -118,6 +118,14 @@ function getDatabase() {
             processed_at TEXT,
             FOREIGN KEY (job_id) REFERENCES communication_jobs(id) ON DELETE CASCADE
         );
+
+        CREATE TABLE IF NOT EXISTS push_tokens (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            phone TEXT NOT NULL,
+            token TEXT NOT NULL UNIQUE,
+            platform TEXT NOT NULL DEFAULT 'android',
+            updated_at TEXT NOT NULL
+        );
     `);
 
     // Safe column migrations for existing databases

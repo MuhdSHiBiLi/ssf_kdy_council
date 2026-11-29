@@ -1,4 +1,5 @@
 const AuthService = require("../services/authService");
+const PushTokenModel = require("../models/pushTokenModel");
 
 /**
  * Thin HTTP controllers delegating business logic to AuthService.
@@ -52,6 +53,21 @@ function createAuthController({ getClient, getBotState }) {
 
         me(req, res) {
             return res.json(AuthService.getCurrentUser(req.councilUser));
+        },
+
+        savePushToken(req, res) {
+            const { token, platform } = req.body || {};
+            if (!token || typeof token !== "string") {
+                return res
+                    .status(400)
+                    .json({ success: false, message: "FCM token is required." });
+            }
+            const saved = PushTokenModel.upsert({
+                phone: req.councilUser.phone,
+                token: token.trim(),
+                platform: platform || "android",
+            });
+            return res.json({ success: true, saved });
         },
 
         logout(_req, res) {

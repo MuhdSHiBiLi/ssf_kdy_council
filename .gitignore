@@ -12,10 +12,11 @@ backend/data/*.db
 backend/data/*.db-wal
 backend/data/*.db-shm
 
-# Environment secrets
+# Environment secrets & Firebase private key
 .env
 .env.local
 .env.*.local
+backend/firebase-service-account.json
 
 # Build outputs (build on server)
 web/dist/

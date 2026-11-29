@@ -91,6 +91,7 @@ import RegistrationForm from "./components/RegistrationForm";
 import BulkCommunicationModal from "./components/BulkCommunicationModal";
 import BulkCallingModal from "./components/BulkCallingModal";
 import InstallAppBanner from "./components/InstallAppBanner";
+import { initNativePushNotifications } from "./pushNotifications";
 
 const OFFLINE_CACHE_KEY = "ssf_kondotty_offline_state";
 
@@ -3327,6 +3328,14 @@ function UserApp({ onSwitchToAdmin }: { onSwitchToAdmin: () => void }) {
 
   useEffect(() => {
     if (step !== "authenticated" || !token) return;
+    initNativePushNotifications(token, () => {
+      fetchMyRegistration(token)
+        .then((res) => {
+          setRegistration(res.registration);
+          writeOfflineCache({ registration: res.registration });
+        })
+        .catch(() => {});
+    });
     const verifyActiveSession = () => {
       if (document.visibilityState === "hidden") return;
       fetchCurrentUser(token).catch((err) => {

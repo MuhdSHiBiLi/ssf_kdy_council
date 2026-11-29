@@ -126,6 +126,18 @@ export function fetchCurrentUser(token: string) {
   });
 }
 
+export function registerPushToken(
+  authToken: string,
+  fcmToken: string,
+  platform = "android"
+) {
+  return request<{ success: true }>("/api/council/auth/push-token", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${authToken}` },
+    body: JSON.stringify({ token: fcmToken, platform }),
+  });
+}
+
 export function sendOtp(name: string, phone: string) {
   return request<SendOtpResponse>("/api/council/auth/send-otp", {
     method: "POST",
