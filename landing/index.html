@@ -19,6 +19,29 @@
 </head>
 
 <body>
+  <!-- Android Phone Only Top APK Header Banner -->
+  <div id="android-apk-header" style="display:none; background:#0B5D43; color:#fff; padding:8px 14px; border-bottom:1px solid rgba(255,255,255,0.16); font-family:'Inter',sans-serif;">
+    <div style="max-width:1120px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <span style="font-size:12px; font-weight:600; line-height:1.25;">Download APK file for your Android phone</span>
+      <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <a href="https://council.ssfkondottydivision.site/ssf-council.apk" download="ssf-council.apk" style="background:#fff; color:#0B5D43; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; text-decoration:none; white-space:nowrap;">Download</a>
+        <button type="button" onclick="document.getElementById('android-apk-header').style.display='none'" aria-label="Close" style="background:transparent; border:none; color:rgba(255,255,255,0.85); font-size:16px; line-height:1; cursor:pointer; padding:2px 4px;">&times;</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPad|iPhone|iPod/.test(ua);
+      var isPhoneScreen = window.innerWidth < 768;
+      if (isAndroid && !isIOS && isPhoneScreen) {
+        var el = document.getElementById("android-apk-header");
+        if (el) el.style.display = "block";
+      }
+    })();
+  </script>
+
   <!-- Sticky Top Navbar -->
   <header class="site-header">
     <div class="container nav-inner">
@@ -263,7 +286,8 @@
           <p>
             Digital outreach, public awareness campaigns, and promoting flagship
             publications including
-            <a href="https://risalaupdate.com/" target="_blank" rel="noopener noreferrer" class="card-link"><em>Risala Weekly</em> (risalaupdate.com)</a>.
+            <a href="https://risalaupdate.com/" target="_blank" rel="noopener noreferrer" class="card-link"><em>Risala
+                Weekly</em> (risalaupdate.com)</a>.
           </p>
         </div>
       </div>

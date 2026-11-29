@@ -93,6 +93,7 @@ import RegistrationForm from "./components/RegistrationForm";
 import BulkCommunicationModal from "./components/BulkCommunicationModal";
 import BulkCallingModal from "./components/BulkCallingModal";
 import InstallAppBanner from "./components/InstallAppBanner";
+import AndroidApkHeaderBanner from "./components/AndroidApkHeaderBanner";
 import DownloadSuccessModal from "./components/DownloadSuccessModal";
 import { SavedFileResult, saveFileLocally } from "./downloadHelper";
 import {
@@ -4146,25 +4147,31 @@ export default function App() {
 
   if (portal === "admin") {
     return (
-      <AdminPanel
-        onSwitchToUser={() => {
-          if (window.location.pathname.startsWith("/admin")) {
-            window.history.pushState({}, "", "/");
-          }
-          setPortal("user");
-        }}
-      />
+      <>
+        <AndroidApkHeaderBanner />
+        <AdminPanel
+          onSwitchToUser={() => {
+            if (window.location.pathname.startsWith("/admin")) {
+              window.history.pushState({}, "", "/");
+            }
+            setPortal("user");
+          }}
+        />
+      </>
     );
   }
 
   return (
-    <UserApp
-      onSwitchToAdmin={() => {
-        if (!window.location.pathname.startsWith("/admin")) {
-          window.history.pushState({}, "", "/admin");
-        }
-        setPortal("admin");
-      }}
-    />
+    <>
+      <AndroidApkHeaderBanner />
+      <UserApp
+        onSwitchToAdmin={() => {
+          if (!window.location.pathname.startsWith("/admin")) {
+            window.history.pushState({}, "", "/admin");
+          }
+          setPortal("admin");
+        }}
+      />
+    </>
   );
 }
