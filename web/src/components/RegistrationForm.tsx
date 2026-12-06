@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, Calendar, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import {
   ApiError,
   FormOptionsResponse,
@@ -16,6 +16,52 @@ interface Props {
 
 function formatSectorTitle(raw: string) {
   return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase() + " Sector";
+}
+
+function getIstTodayParts() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  return {
+    year: Number(parts.find((p) => p.type === "year")?.value || 2026),
+    month: Number(parts.find((p) => p.type === "month")?.value || 1),
+    day: Number(parts.find((p) => p.type === "day")?.value || 1),
+  };
+}
+
+function validateDobAge18To45(ddmmyyyy: string): { valid: boolean; reason?: string } {
+  const match = ddmmyyyy.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return { valid: false, reason: "Please enter Date of Birth in DD/MM/YYYY format." };
+  const d = Number(match[1]);
+  const m = Number(match[2]);
+  const y = Number(match[3]);
+  const testDate = new Date(y, m - 1, d);
+  if (
+    m < 1 ||
+    m > 12 ||
+    d < 1 ||
+    d > 31 ||
+    testDate.getFullYear() !== y ||
+    testDate.getMonth() !== m - 1 ||
+    testDate.getDate() !== d
+  ) {
+    return { valid: false, reason: "Please enter a valid calendar Date of Birth." };
+  }
+  const today = getIstTodayParts();
+  let age = today.year - y;
+  if (today.month < m || (today.month === m && today.day < d)) {
+    age -= 1;
+  }
+  if (age < 18 || age > 45) {
+    return {
+      valid: false,
+      reason: "Age must be between 18 and 45 years.",
+    };
+  }
+  return { valid: true };
 }
 
 export default function RegistrationForm({
@@ -37,6 +83,16 @@ export default function RegistrationForm({
   const [secretariatOpen, setSecretariatOpen] = useState(false);
 
   const [dob, setDob] = useState("");
+  const [dobWarning, setDobWarning] = useState<string | null>(null);
+  const datePickerRef = useRef<HTMLInputElement | null>(null);
+  const { minDobIso, maxDobIso } = useMemo(() => {
+    const today = getIstTodayParts();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return {
+      minDobIso: `${today.year - 45}-${pad(today.month)}-${pad(today.day)}`,
+      maxDobIso: `${today.year - 18}-${pad(today.month)}-${pad(today.day)}`,
+    };
+  }, []);
   const [unitName, setUnitName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,8 +158,49 @@ export default function RegistrationForm({
     } else if (digits.length > 2) {
       formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
     }
+    if (digits.length === 8) {
+      const check = validateDobAge18To45(formatted);
+      if (!check.valid) {
+        setDob("");
+        setDobWarning(check.reason || "Age must be between 18 and 45 years.");
+        return;
+      }
+    }
     setDob(formatted);
   };
+
+  const handleDatePickerChange = (isoDate: string) => {
+    const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return;
+    const formatted = `${match[3]}/${match[2]}/${match[1]}`;
+    const check = validateDobAge18To45(formatted);
+    if (!check.valid) {
+      setDob("");
+      setDobWarning(check.reason || "Age must be between 18 and 45 years.");
+      return;
+    }
+    setDob(formatted);
+  };
+
+  const openDatePicker = () => {
+    handleLowerFieldFocus();
+    const el = datePickerRef.current as (HTMLInputElement & { showPicker?: () => void }) | null;
+    if (!el) return;
+    if (typeof el.showPicker === "function") {
+      try {
+        el.showPicker();
+        return;
+      } catch {
+        // Fallback to click on browsers without showPicker support
+      }
+    }
+    el.click();
+  };
+
+  const dobIsoValue = useMemo(() => {
+    const m = dob.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+  }, [dob]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,8 +214,10 @@ export default function RegistrationForm({
       setError("Please select your Position.");
       return;
     }
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dob)) {
-      setError("Please enter Date of Birth in DD/MM/YYYY format.");
+    const dobCheck = validateDobAge18To45(dob);
+    if (!dobCheck.valid) {
+      setDob("");
+      setDobWarning(dobCheck.reason || "Age must be between 18 and 45 years.");
       return;
     }
     if (unitName.trim().length < 2) {
@@ -370,18 +469,40 @@ export default function RegistrationForm({
           >
             Date of Birth (DD/MM/YYYY)
           </label>
-          <input
-            id="dob"
-            type="text"
-            inputMode="numeric"
-            maxLength={10}
-            required
-            value={dob}
-            onFocus={handleLowerFieldFocus}
-            onChange={(e) => handleDobChange(e.target.value)}
-            placeholder="DD/MM/YYYY"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas/50 font-mono text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
-          />
+          <div className="relative">
+            <input
+              id="dob"
+              type="text"
+              inputMode="numeric"
+              maxLength={10}
+              required
+              value={dob}
+              onFocus={handleLowerFieldFocus}
+              onChange={(e) => handleDobChange(e.target.value)}
+              placeholder="DD/MM/YYYY"
+              className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-line bg-canvas/50 font-mono text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-brand/30 focus:border-emerald-brand"
+            />
+            <button
+              type="button"
+              onClick={openDatePicker}
+              title="Select Date of Birth"
+              aria-label="Open calendar to select Date of Birth"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-ink-muted hover:text-emerald-brand hover:bg-emerald-brand/10 cursor-pointer transition-colors"
+            >
+              <Calendar className="w-4 h-4" />
+            </button>
+            <input
+              ref={datePickerRef}
+              type="date"
+              tabIndex={-1}
+              aria-hidden="true"
+              min={minDobIso}
+              max={maxDobIso}
+              value={dobIsoValue}
+              onChange={(e) => handleDatePickerChange(e.target.value)}
+              className="sr-only"
+            />
+          </div>
         </div>
 
         <div>
@@ -412,6 +533,30 @@ export default function RegistrationForm({
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
         <span>Submit registration</span>
       </button>
+      {dobWarning && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-sm bg-surface border border-line rounded-2xl p-6 shadow-xl text-center space-y-4">
+            <div className="w-14 h-14 mx-auto rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
+              <AlertTriangle className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-display text-lg font-bold text-ink">
+                Invalid Date of Birth
+              </h3>
+              <p className="text-xs text-ink-muted leading-relaxed">
+                {dobWarning}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDobWarning(null)}
+              className="w-full py-2.5 rounded-xl bg-emerald-brand hover:bg-emerald-hover text-white text-xs font-semibold cursor-pointer"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

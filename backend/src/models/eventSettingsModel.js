@@ -1,5 +1,32 @@
 const { getDatabase } = require("../config/database");
 
+const MALAYALAM_MONTHS = [
+    "ജനുവരി",
+    "ഫെബ്രുവരി",
+    "മാർച്ച്",
+    "ഏപ്രിൽ",
+    "മേയ്",
+    "ജൂൺ",
+    "ജൂലൈ",
+    "ഓഗസ്റ്റ്",
+    "സെപ്റ്റംബർ",
+    "ഒക്ടോബർ",
+    "നവംബർ",
+    "ഡിസംബർ",
+];
+
+const MALAYALAM_WEEKDAYS = {
+    Sun: "ഞായറാഴ്ച",
+    Mon: "തിങ്കളാഴ്ച",
+    Tue: "ചൊവ്വാഴ്ച",
+    Wed: "ബുധനാഴ്ച",
+    Thu: "വ്യാഴാഴ്ച",
+    Fri: "വെള്ളിയാഴ്ച",
+    Sat: "ശനിയാഴ്ച",
+};
+
+let cachedEventRow = null;
+
 function formatEventStatus(row) {
     const eventDate = row?.event_date || "2026-12-11";
     const eventTime = row?.event_time || "18:00";
@@ -22,13 +49,75 @@ function formatEventStatus(row) {
     };
 }
 
+function formatMalayalamDetails(status) {
+    const eventDate = status?.eventDate || "2026-12-11";
+    const eventTime = status?.eventTime || "18:00";
+    const venueRaw = status?.venue || "Morayur";
+
+    let dateText = "ഡിസംബർ 11, വെള്ളിയാഴ്ച";
+    const d = new Date(`${eventDate}T12:00:00+05:30`);
+    if (!Number.isNaN(d.getTime())) {
+        const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Kolkata",
+            month: "numeric",
+            day: "numeric",
+            weekday: "short",
+        }).formatToParts(d);
+        const monthNum = Number(parts.find((p) => p.type === "month")?.value || 12);
+        const dayNum = Number(parts.find((p) => p.type === "day")?.value || 11);
+        const weekdayKey = parts.find((p) => p.type === "weekday")?.value || "Fri";
+        const mlMonth = MALAYALAM_MONTHS[monthNum - 1] || "ഡിസംബർ";
+        const mlWeekday = MALAYALAM_WEEKDAYS[weekdayKey] || "";
+        dateText = mlWeekday ? `${mlMonth} ${dayNum}, ${mlWeekday}` : `${mlMonth} ${dayNum}`;
+    }
+
+    let timeText = "വൈകുന്നേരം 6:00 PM";
+    const timeMatch = String(eventTime).match(/^(\d{2}):(\d{2})$/);
+    if (timeMatch) {
+        const h24 = Number(timeMatch[1]);
+        const min = timeMatch[2];
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 % 12 || 12;
+        let period = "വൈകുന്നേരം";
+        if (h24 < 5) period = "പുലർച്ചെ";
+        else if (h24 < 12) period = "രാവിലെ";
+        else if (h24 < 16) period = "ഉച്ചയ്ക്ക്";
+        else if (h24 < 19) period = "വൈകുന്നേരം";
+        else period = "രാത്രി";
+        timeText = `${period} ${h12}:${min} ${ampm}`;
+    }
+
+    const venueText =
+        venueRaw.trim().toLowerCase() === "morayur"
+            ? "മൊറയൂർ (Morayur)"
+            : venueRaw.trim();
+
+    return { dateText, timeText, venueText };
+}
+
+function formatShortEnglishDate(status) {
+    const eventDate = status?.eventDate || "2026-12-11";
+    const d = new Date(`${eventDate}T12:00:00+05:30`);
+    if (Number.isNaN(d.getTime())) return "Dec 11";
+    return new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Kolkata",
+        month: "short",
+        day: "numeric",
+    }).format(d);
+}
+
 class EventSettingsModel {
     static get() {
-        const db = getDatabase();
-        const row = db
-            .prepare("SELECT * FROM event_settings WHERE id = 1")
-            .get();
-        return formatEventStatus(row);
+        if (!cachedEventRow) {
+            const db = getDatabase();
+            cachedEventRow =
+                db.prepare("SELECT * FROM event_settings WHERE id = 1").get() || {};
+        }
+        return formatEventStatus(cachedEventRow);
+    }
+
+    static clearCache() {
+        cachedEventRow = null;
     }
 
     static update({ eventDate, eventTime, venue }, admin) {
@@ -70,7 +159,16 @@ class EventSettingsModel {
             now
         );
 
+        this.clearCache();
         return this.get();
+    }
+
+    static formatMalayalamDetails(status) {
+        return formatMalayalamDetails(status || this.get());
+    }
+
+    static formatShortEnglishDate(status) {
+        return formatShortEnglishDate(status || this.get());
     }
 }
 

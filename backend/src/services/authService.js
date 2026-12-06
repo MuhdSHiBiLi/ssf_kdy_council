@@ -195,9 +195,11 @@ class AuthService {
         otpSessionModel.markVerified(session.sessionId, { token, user });
 
         try {
+            const EventSettingsModel = require("../models/eventSettingsModel");
+            const shortDate = EventSettingsModel.formatShortEnglishDate();
             await msg.reply(
                 `✅ *SSF Kondotty Division*\n` +
-                    `*Students Council 2026 (Dec 11)*\n\n` +
+                    `*Students Council 2026 (${shortDate})*\n\n` +
                     `ഹായ് ${session.name}, നിങ്ങളുടെ വാട്സാപ്പ് വെരിഫിക്കേഷൻ വിജയകരമായി പൂർത്തിയായി!\n` +
                     `ഇനി വെബ്സൈറ്റിലേക്ക് / ആപ്പിലേക്ക് തിരികെ പോകാം.`
             );

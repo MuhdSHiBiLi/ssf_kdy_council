@@ -52,11 +52,18 @@ async function syncEventStatus() {
 
     const metaEl = document.getElementById("event-meta-label");
     const venueEl = document.getElementById("modal-venue-name");
-    if (metaEl && ev.eventIso) {
+    const modalDateEl = document.getElementById("modal-date-time");
+    if (ev.eventIso) {
       const d = new Date(ev.eventIso);
-      const dateLabel = new Intl.DateTimeFormat("en-US", {
+      const shortDateLabel = new Intl.DateTimeFormat("en-US", {
         timeZone: "Asia/Kolkata",
         month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(d);
+      const fullDateLabel = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Kolkata",
+        month: "long",
         day: "numeric",
         year: "numeric",
       }).format(d);
@@ -66,7 +73,12 @@ async function syncEventStatus() {
         minute: "2-digit",
         hour12: true,
       }).format(d);
-      metaEl.textContent = `${dateLabel} · ${timeLabel} · ${ev.venue || "Morayur"}`;
+      if (metaEl) {
+        metaEl.textContent = `${shortDateLabel} · ${timeLabel} · ${ev.venue || "Morayur"}`;
+      }
+      if (modalDateEl) {
+        modalDateEl.textContent = `${fullDateLabel} · ${timeLabel} IST`;
+      }
     }
     if (venueEl && ev.venue) {
       venueEl.textContent = ev.venue;

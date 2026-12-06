@@ -43,6 +43,28 @@ function normalizeDobToDDMMYYYY(raw) {
     return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
 }
 
+function isDobWithinAge18To45(ddmmyyyy) {
+    const match = String(ddmmyyyy || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!match) return false;
+    const d = Number(match[1]);
+    const m = Number(match[2]);
+    const y = Number(match[3]);
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+    }).formatToParts(new Date());
+    const todayYear = Number(parts.find((p) => p.type === "year")?.value || 2026);
+    const todayMonth = Number(parts.find((p) => p.type === "month")?.value || 1);
+    const todayDay = Number(parts.find((p) => p.type === "day")?.value || 1);
+    let age = todayYear - y;
+    if (todayMonth < m || (todayMonth === m && todayDay < d)) {
+        age -= 1;
+    }
+    return age >= 18 && age <= 45;
+}
+
 class RegistrationService {
     /**
      * Computes available (unclaimed) positions & Secretariat departments
@@ -175,6 +197,12 @@ class RegistrationService {
                 error: "Please enter a valid Date of Birth in DD/MM/YYYY format.",
             };
         }
+        if (!isDobWithinAge18To45(normalizedDob)) {
+            return {
+                statusCode: 400,
+                error: "Age must be between 18 and 45 years.",
+            };
+        }
 
         if (!unitName || String(unitName).trim().length < 2) {
             return { statusCode: 400, error: "Please enter your Unit Name." };
@@ -280,6 +308,12 @@ class RegistrationService {
             return {
                 statusCode: 400,
                 error: "Please enter a valid Date of Birth in DD/MM/YYYY format.",
+            };
+        }
+        if (!isDobWithinAge18To45(normalizedDob)) {
+            return {
+                statusCode: 400,
+                error: "Age must be between 18 and 45 years.",
             };
         }
         if (!unitName || String(unitName).trim().length < 2) {

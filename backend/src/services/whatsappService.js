@@ -345,6 +345,9 @@ class WhatsAppService {
     }
 
     static async sendPassImage(client, { phone, name, regCode, passBuffer }) {
+        const EventSettingsModel = require("../models/eventSettingsModel");
+        const { dateText, timeText, venueText } =
+            EventSettingsModel.formatMalayalamDetails();
         const chatId = `${phone}@c.us`;
         const media = new MessageMedia(
             "image/jpeg",
@@ -354,9 +357,9 @@ class WhatsAppService {
         const caption =
             `പ്രിയപ്പെട്ട *${name}*,\n\n` +
             `നിങ്ങളുടെ *SSF കൊണ്ടോട്ടി ഡിവിഷൻ സ്റ്റുഡന്റ്സ് കൗൺസിൽ* രജിസ്ട്രേഷൻ വിജയകരമായി പൂർത്തിയായി.\n\n` +
-            `📅 തീയതി: *ഡിസംബർ 11, വെള്ളിയാഴ്ച*\n` +
-            `⏰ സമയം: *വൈകുന്നേരം 6:00 PM*\n` +
-            `📍 സ്ഥലം: *മൊറയൂർ (Morayur)*\n` +
+            `📅 തീയതി: *${dateText}*\n` +
+            `⏰ സമയം: *${timeText}*\n` +
+            `📍 സ്ഥലം: *${venueText}*\n` +
             `🪪 രജിസ്ട്രേഷൻ നമ്പർ: *${regCode}*\n\n` +
             `കൗൺസിലിൽ നിർബന്ധമായും പങ്കെടുക്കണം. നന്ദി!`;
         await client.sendMessage(chatId, media, { caption });
